@@ -1,0 +1,46 @@
+// Command gograph indexes a Go module into a code graph and serves it to AI
+// agents over MCP and to humans as a 3D view.
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+
+	"gograph/internal/version"
+)
+
+const usage = `%[1]s: a compiler-accurate code graph of a Go module, for AI agents and humans.
+
+Usage:
+  %[1]s index [dir]   build or refresh the graph of the module in dir (default .)
+  %[1]s mcp   [dir]   serve the graph as MCP tools over stdio
+  %[1]s serve [dir]   open the 3D graph viewer on http://127.0.0.1:7777
+  %[1]s version       print the version
+`
+
+func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+// run executes the CLI and returns the process exit code. It never writes to
+// stdout in mcp mode except through the MCP transport.
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintf(stderr, usage, version.Name)
+		return 2
+	}
+	switch cmd := args[0]; cmd {
+	case "version", "-v", "--version":
+		fmt.Fprintln(stdout, version.String())
+		return 0
+	case "help", "-h", "--help":
+		fmt.Fprintf(stdout, usage, version.Name)
+		return 0
+	case "index", "mcp", "serve":
+		fmt.Fprintf(stderr, "%s %s: not implemented yet (see docs/ROADMAP.md)\n", version.Name, cmd)
+		return 1
+	default:
+		fmt.Fprintf(stderr, "%s: unknown command %q\n\n", version.Name, cmd)
+		fmt.Fprintf(stderr, usage, version.Name)
+		return 2
+	}
+}

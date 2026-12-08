@@ -1,0 +1,12 @@
+# build output
+/gograph
+/gograph.exe
+/dist/
+*.test
+*.out
+coverage.*
+
+# local tooling
+.claude/settings.local.json
+.idea/
+.vscode/
