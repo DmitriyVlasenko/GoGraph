@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"gograph/internal/store"
 	"gograph/internal/version"
 )
 
@@ -18,8 +19,9 @@ func TestRun(t *testing.T) {
 		{nil, 2, "", "Usage:"},
 		{[]string{"version"}, 0, version.String(), ""},
 		{[]string{"help"}, 0, "Usage:", ""},
-		{[]string{"index"}, 1, "", "not implemented"},
+		{[]string{"mcp"}, 1, "", "not implemented"},
 		{[]string{"bogus"}, 2, "", `unknown command "bogus"`},
+		{[]string{"index", "a", "b"}, 2, "", "at most one directory"},
 	} {
 		var out, errb bytes.Buffer
 		code := run(tc.args, &out, &errb)
@@ -35,5 +37,34 @@ func TestRun(t *testing.T) {
 		if tc.wantStdout == "" && out.Len() != 0 {
 			t.Errorf("run(%v) wrote to stdout: %q", tc.args, out.String())
 		}
+	}
+}
+
+func TestIndexFixture(t *testing.T) {
+	dir := t.TempDir()
+	var out, errb bytes.Buffer
+	if code := run([]string{"index", "--index-dir", dir, "../../testdata/fixture/shapes"}, &out, &errb); code != 0 {
+		t.Fatalf("index exited %d\nstdout: %s\nstderr: %s", code, out.String(), errb.String())
+	}
+	if !strings.Contains(out.String(), "indexed example.com/fixture in") {
+		t.Errorf("stdout = %q", out.String())
+	}
+	if errb.Len() != 0 {
+		t.Errorf("unexpected warnings: %s", errb.String())
+	}
+
+	g, meta, err := store.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := g.Lookup("example.com/fixture/shapes.Total"); !ok {
+		t.Error("saved graph lacks shapes.Total")
+	}
+	changed, err := store.Changed(meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(changed) != 0 {
+		t.Errorf("index is stale right after indexing: %v", changed)
 	}
 }

@@ -13,7 +13,8 @@ import (
 const usage = `%[1]s: a compiler-accurate code graph of a Go module, for AI agents and humans.
 
 Usage:
-  %[1]s index [dir]   build or refresh the graph of the module in dir (default .)
+  %[1]s index [--index-dir D] [dir]
+                      build the graph of the module containing dir (default .)
   %[1]s mcp   [dir]   serve the graph as MCP tools over stdio
   %[1]s serve [dir]   open the 3D graph viewer on http://127.0.0.1:7777
   %[1]s version       print the version
@@ -35,7 +36,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprintf(stdout, usage, version.Name)
 		return 0
-	case "index", "mcp", "serve":
+	case "index":
+		return cmdIndex(args[1:], stdout, stderr)
+	case "mcp", "serve":
 		fmt.Fprintf(stderr, "%s %s: not implemented yet (see docs/ROADMAP.md)\n", version.Name, cmd)
 		return 1
 	default:

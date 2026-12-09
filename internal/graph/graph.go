@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"iter"
 	"slices"
+	"strings"
 )
 
 // NodeID indexes Graph.Nodes. Zero is reserved and never refers to a node.
@@ -81,6 +82,20 @@ const (
 	FlagHeuristic                      // inferred, not proven by the type checker
 	FlagTest                           // the edge originates in a _test.go file
 )
+
+var flagNames = [...]string{"dyn", "go", "defer", "ptr", "guess", "test"}
+
+// String renders the flags as a comma-separated list in a fixed order, e.g.
+// "go,test"; it is empty when no flag is set.
+func (f EdgeFlag) String() string {
+	var parts []string
+	for i, name := range flagNames {
+		if f&(1<<i) != 0 {
+			parts = append(parts, name)
+		}
+	}
+	return strings.Join(parts, ",")
+}
 
 // Node is a declaration, file or package.
 type Node struct {

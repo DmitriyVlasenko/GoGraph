@@ -131,6 +131,19 @@ func TestStats(t *testing.T) {
 	}
 }
 
+func TestEdgeFlagString(t *testing.T) {
+	if got := (FlagGo | FlagTest).String(); got != "go,test" {
+		t.Fatalf("(FlagGo|FlagTest).String() = %q", got)
+	}
+	if got := EdgeFlag(0).String(); got != "" {
+		t.Fatalf("EdgeFlag(0).String() = %q", got)
+	}
+	all := FlagDynamic | FlagGo | FlagDefer | FlagPointer | FlagHeuristic | FlagTest
+	if got := all.String(); got != "dyn,go,defer,ptr,guess,test" {
+		t.Fatalf("all flags = %q; flagNames out of sync with constants", got)
+	}
+}
+
 func TestKindStrings(t *testing.T) {
 	if KindInterface.String() != "interface" || EdgeImplements.String() != "implements" {
 		t.Fatal("kind names out of sync with constants")
