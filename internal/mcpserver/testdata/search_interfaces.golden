@@ -1,0 +1,4 @@
+search "e": 3 matches
+interface shapes.Named  shapes/shape.go:15
+interface shapes.Shape  shapes/shape.go:9
+interface shapes.Visitor  shapes/visit.go:6

@@ -1,0 +1,7 @@
+callees of shapes.Total (depth 2)
+shapes.Total
+  shapes.Shape.Area  shapes/shape.go:10
+    fixture.Measure.Area  fixture.go:21 [iface]
+    shapes.(*Square).Area  shapes/square.go:9 [iface]
+    shapes.Circle.Area  shapes/circle.go:14 [iface]
+(1 test callees hidden; pass tests=true)

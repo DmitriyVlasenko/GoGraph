@@ -593,8 +593,20 @@ func (b *builder) nodeFor(obj types.Object) (graph.NodeID, bool) {
 		Kind: kindOf(obj), Name: obj.Name(), QName: q, Pkg: obj.Pkg().Path(),
 		Sig: sigOf(obj), Exported: obj.Exported(), External: true,
 	})
-	if tn, ok := obj.(*types.TypeName); ok && kindOf(tn) == graph.KindInterface {
-		b.ifaces = append(b.ifaces, typeDecl{id, tn})
+	switch o := obj.(type) {
+	case *types.TypeName:
+		if kindOf(o) == graph.KindInterface {
+			b.ifaces = append(b.ifaces, typeDecl{id, o})
+		}
+	case *types.Func:
+		// A call through io.ReadCloser lands on io.Closer.Close, an embedded
+		// interface's method. Give that interface a node too, so it becomes an
+		// implements target and [iface] bridging can reach implementations.
+		if recv := o.Signature().Recv(); recv != nil {
+			if named, ok := types.Unalias(recv.Type()).(*types.Named); ok && types.IsInterface(named) {
+				b.nodeFor(named.Origin().Obj())
+			}
+		}
 	}
 	return id, true
 }

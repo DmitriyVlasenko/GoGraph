@@ -1,0 +1,17 @@
+callees of cmd/demo.main (depth 2)
+cmd/demo.main
+  shapes.(*Registry).Add  shapes/registry.go:12
+    [ext] sync.(*Mutex).Lock, sync.(*Mutex).Unlock
+  shapes.(*Registry).Areas  shapes/registry.go:19
+    shapes.worker  shapes/registry.go:34 [go]
+    [ext] sync.(*Mutex).Lock, sync.(*Mutex).Unlock
+  shapes.(*Square).Scale  shapes/square.go:15
+  shapes.Map  shapes/registry.go:37
+  shapes.Shape.Area  shapes/shape.go:10
+    fixture.Measure.Area  fixture.go:21 [iface]
+    shapes.(*Square).Area  shapes/square.go:9 [iface]
+    shapes.Circle.Area  shapes/circle.go:14 [iface]
+  shapes.Total  shapes/shape.go:21
+    shapes.Shape.Area  shapes/shape.go:10 (repeat)
+  [ext] fmt.Println, fmt.Sprint
+(1 test callees hidden; pass tests=true)

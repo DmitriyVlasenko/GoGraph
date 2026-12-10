@@ -1,0 +1,9 @@
+refs to shapes.Shape: 18 in 11 files
+(package-level declarations)
+  27 fixture
+cmd/demo/main.go
+  16 cmd/demo.main: fmt.Println(shapes.Total([]shapes.Shape{shapes.Circle{R: 2}, sq}))
+  17 cmd/demo.main: labels := shapes.Map([]shapes.Shape{shapes.Circle{R: 3}}, func(s shapes.Shape) s...
+cmd/demo/visit.go
+  10 cmd/demo.(*printer).Visit: func (p *printer) Visit(s shapes.Shape) error {
+... 14 more (offset=4)

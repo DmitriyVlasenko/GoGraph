@@ -1,0 +1,1 @@
+ambiguous "Area": 5 matches. Pass one of: fixture.Measure.Area, shapes.(*Square).Area, shapes.Circle.Area, shapes.Shape.Area, shapes_test.stamp.Area

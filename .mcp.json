@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gograph": {
+      "command": "go",
+      "args": ["run", "./cmd/gograph", "mcp", "."]
+    }
+  }
+}

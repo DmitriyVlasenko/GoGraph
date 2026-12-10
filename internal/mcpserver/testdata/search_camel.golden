@@ -1,0 +1,5 @@
+search "en": 4 matches
+struct shapes.ErrNegative  shapes/errors.go:5
+method shapes.List.Len  shapes/list.go:13  () int
+func cmd/demo.useGenerics  cmd/demo/generic.go:6  () int
+field shapes.mockVisitor.seen  shapes/visit_test.go:7  int [test]

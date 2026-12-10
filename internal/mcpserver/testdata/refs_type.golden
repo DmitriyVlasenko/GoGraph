@@ -1,0 +1,5 @@
+refs to shapes.Square: 2 in 2 files
+cmd/demo/main.go
+  13 cmd/demo.main: sq := &shapes.Square{Side: 2}
+shapes/shape_test.go
+  6 shapes.TestTotal [test]: got := Total([]Shape{&Square{Side: 2}})

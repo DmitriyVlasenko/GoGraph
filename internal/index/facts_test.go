@@ -145,6 +145,10 @@ var requiredEdges = []edgeFact{
 	{graph.EdgeReferences, sh + ".List.Len", sh + ".List.items", []int32{13}, ""},
 	{graph.EdgeContains, sh + ".List", sh + ".(*List).Push", nil, ""},
 	{graph.EdgeContains, sh + ".List", sh + ".List.Len", nil, ""},
+	// Methods of embedded external interfaces: io.Closer gets a node.
+	{graph.EdgeCalls, sh + ".Drain", "io.Closer.Close", []int32{27}, ""},
+	{graph.EdgeImplements, sh + ".Handle", "io.Closer", nil, "ptr"},
+	{graph.EdgeImplements, sh + ".Handle", "io.ReadCloser", nil, "ptr"},
 	// Local types: the call through the local interface z has no edge.
 	{graph.EdgeCalls, sh + ".Largest", sh + ".Shape.Area", []int32{10}, ""},
 	{graph.EdgeReferences, sh + ".Largest", sh + ".Shape", []int32{5, 7}, ""},

@@ -5,14 +5,12 @@ import (
 	"fmt"
 	"io"
 	"runtime"
-	"slices"
 	"strings"
 	"time"
 
 	"gograph/internal/graph"
-	"gograph/internal/index"
-	"gograph/internal/store"
 	"gograph/internal/version"
+	"gograph/internal/workspace"
 )
 
 // cmdIndex builds the graph of a module and saves it to the index directory.
@@ -23,66 +21,29 @@ func cmdIndex(args []string, stdout, stderr io.Writer) int {
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	dir := "."
-	if fs.NArg() > 1 {
-		fmt.Fprintf(stderr, "%s index: at most one directory, got %v\n", version.Name, fs.Args())
+	dir, ok := oneDir(fs, "index", stderr)
+	if !ok {
 		return 2
-	}
-	if fs.NArg() == 1 {
-		dir = fs.Arg(0)
 	}
 
 	start := time.Now()
-	g, rep, err := index.Build(dir)
+	idx, err := workspace.Build(dir, *indexDir)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s index: %v\n", version.Name, err)
 		return 1
 	}
-	built := time.Since(start)
-
-	out := *indexDir
-	if out == "" {
-		if out, err = store.DefaultDir(rep.Root); err != nil {
-			fmt.Fprintf(stderr, "%s index: %v\n", version.Name, err)
-			return 1
-		}
-	}
-	// Stamp what store.Changed will compare against: everything Scan finds,
-	// plus whatever go list reported.
-	tracked, err := store.Scan(rep.Root)
-	if err != nil {
-		fmt.Fprintf(stderr, "%s index: %v\n", version.Name, err)
-		return 1
-	}
-	tracked = append(tracked, rep.Files...)
-	tracked = append(tracked, rep.Ignored...)
-	slices.Sort(tracked)
-	stamps, err := store.Stamp(rep.Root, slices.Compact(tracked))
-	if err != nil {
-		fmt.Fprintf(stderr, "%s index: %v\n", version.Name, err)
-		return 1
-	}
-	saveStart := time.Now()
-	meta := &store.Meta{
-		Tool: version.String(), GoVersion: runtime.Version(), Module: rep.Module,
-		Root: rep.Root, IndexedAt: time.Now().UTC(), Files: stamps,
-	}
-	if err := store.Save(out, g, meta); err != nil {
-		fmt.Fprintf(stderr, "%s index: save: %v\n", version.Name, err)
-		return 1
-	}
-	saved := time.Since(saveStart)
+	rep, g := idx.Report, idx.G
 
 	var mem runtime.MemStats
 	runtime.ReadMemStats(&mem)
 	s := g.Stats()
-	fmt.Fprintf(stdout, "indexed %s in %.2fs\n", rep.Module, (built + saved).Seconds())
+	fmt.Fprintf(stdout, "indexed %s in %.2fs\n", rep.Module, time.Since(start).Seconds())
 	fmt.Fprintf(stdout, "  %d packages · %d files · %d symbols · %d external\n",
 		rep.Packages, s.ByKind[graph.KindFile], s.Symbols, external(g))
 	fmt.Fprintf(stdout, "  edges %d: %s\n", s.Edges, edgeBreakdown(s))
 	fmt.Fprintf(stdout, "  load %.2fs · extract %.2fs · implements %.2fs · save %.2fs · %d MB from the OS\n",
-		rep.Load.Seconds(), rep.Extract.Seconds(), rep.Implements.Seconds(), saved.Seconds(), mem.Sys>>20)
-	fmt.Fprintf(stdout, "  saved to %s\n", out)
+		rep.Load.Seconds(), rep.Extract.Seconds(), rep.Implements.Seconds(), idx.Saved.Seconds(), mem.Sys>>20)
+	fmt.Fprintf(stdout, "  saved to %s\n", idx.Dir)
 	if rep.ErrorCount > 0 {
 		fmt.Fprintf(stderr, "warning: %d load/type errors; the graph covers what type-checked. First:\n", rep.ErrorCount)
 		for _, e := range rep.Errors[:min(3, len(rep.Errors))] {
@@ -94,6 +55,18 @@ func cmdIndex(args []string, stdout, stderr io.Writer) int {
 			rep.Unresolved, strings.Join(rep.UnresolvedSample[:min(3, len(rep.UnresolvedSample))], ", "))
 	}
 	return 0
+}
+
+// oneDir returns the optional directory argument, "." by default.
+func oneDir(fs *flag.FlagSet, cmd string, stderr io.Writer) (string, bool) {
+	switch fs.NArg() {
+	case 0:
+		return ".", true
+	case 1:
+		return fs.Arg(0), true
+	}
+	fmt.Fprintf(stderr, "%s %s: at most one directory, got %v\n", version.Name, cmd, fs.Args())
+	return "", false
 }
 
 func external(g *graph.Graph) int {

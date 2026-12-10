@@ -1,0 +1,6 @@
+interface shapes.Shape  shapes/shape.go:9: 4 implementations
+  fixture.Measure  fixture.go:18
+  shapes.Circle  shapes/circle.go:9
+  *shapes.Square  shapes/square.go:4
+  shapes_test.stamp  shapes/example_test.go:11 [test]
+embedded in: shapes.Named

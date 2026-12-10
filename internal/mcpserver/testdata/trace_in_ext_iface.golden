@@ -1,0 +1,3 @@
+callers of shapes.(*Handle).Close (depth 2)
+shapes.(*Handle).Close
+  shapes.Drain  shapes/closer.go:27 [iface]

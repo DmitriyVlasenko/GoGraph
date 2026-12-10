@@ -19,7 +19,7 @@ func TestRun(t *testing.T) {
 		{nil, 2, "", "Usage:"},
 		{[]string{"version"}, 0, version.String(), ""},
 		{[]string{"help"}, 0, "Usage:", ""},
-		{[]string{"mcp"}, 1, "", "not implemented"},
+		{[]string{"serve"}, 1, "", "not implemented"},
 		{[]string{"bogus"}, 2, "", `unknown command "bogus"`},
 		{[]string{"index", "a", "b"}, 2, "", "at most one directory"},
 	} {

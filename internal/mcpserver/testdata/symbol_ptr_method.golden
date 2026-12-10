@@ -1,0 +1,4 @@
+method shapes.(*Square).Area() float64  shapes/square.go:9
+  Area returns the area of the square.
+implements method of: shapes.Shape.Area
+used: 0 callers (+4 via interface [iface]), 0 callees, 0 other refs

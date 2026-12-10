@@ -1,0 +1,9 @@
+callers of shapes.Circle.Area (depth 2)
+shapes.Circle.Area
+  cmd/demo.main  cmd/demo/main.go:18 [iface]
+  shapes.Largest  shapes/local.go:10 [iface]
+  shapes.Total  shapes/shape.go:24 [iface]
+    cmd/demo.main  cmd/demo/main.go:16 (repeat)
+  shapes.worker  shapes/registry.go:34 [iface]
+    shapes.(*Registry).Areas  shapes/registry.go:24 [go]
+(2 test callers hidden; pass tests=true)

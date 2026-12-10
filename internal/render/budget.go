@@ -17,7 +17,8 @@ func EstimateTokens(s string) int { return (len(s) + 3) / 4 }
 // fit, the Writer stops accepting lines, counts the rest as omitted, and
 // String appends a footer telling the agent how to get more.
 //
-// The footer is not counted against the budget; it is at most a few tokens.
+// The body is capped below the budget by footerReserve, so that body plus
+// footer stays within it.
 type Writer struct {
 	b        strings.Builder
 	maxBytes int
@@ -25,9 +26,14 @@ type Writer struct {
 	nextHint string
 }
 
-// NewWriter returns a Writer that holds at most maxTokens tokens of body text.
+// footerReserve is the room, in bytes, kept for the "... N more (hint)"
+// footer: hints are short, fixed phrases.
+const footerReserve = 72
+
+// NewWriter returns a Writer whose output, footer included, holds at most
+// maxTokens tokens (as estimated by EstimateTokens).
 func NewWriter(maxTokens int) *Writer {
-	return &Writer{maxBytes: maxTokens * 4}
+	return &Writer{maxBytes: max(maxTokens*4-footerReserve, 0)}
 }
 
 // Line appends one formatted line. It reports false once the budget is
@@ -66,5 +72,5 @@ func (w *Writer) String() string {
 	if hint == "" {
 		hint = "narrow the query"
 	}
-	return fmt.Sprintf("%s… %d more (%s)\n", w.b.String(), w.omitted, hint)
+	return fmt.Sprintf("%s... %d more (%s)\n", w.b.String(), w.omitted, hint)
 }

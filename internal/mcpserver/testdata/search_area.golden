@@ -1,0 +1,7 @@
+search "area": 6 matches
+method shapes.Shape.Area  shapes/shape.go:10  () float64
+method shapes.Circle.Area  shapes/circle.go:14  () float64
+method fixture.Measure.Area  fixture.go:21  () float64
+method shapes.(*Square).Area  shapes/square.go:9  () float64
+method shapes_test.stamp.Area  shapes/example_test.go:13  () float64 [test]
+method shapes.(*Registry).Areas  shapes/registry.go:19  () []float64

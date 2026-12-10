@@ -1,0 +1,4 @@
+struct shapes.Circle  shapes/circle.go:9: satisfies 3 interfaces
+  shapes.Named  shapes/shape.go:15
+  shapes.Shape  shapes/shape.go:9
+  fmt.Stringer  [ext]

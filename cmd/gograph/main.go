@@ -15,7 +15,8 @@ const usage = `%[1]s: a compiler-accurate code graph of a Go module, for AI agen
 Usage:
   %[1]s index [--index-dir D] [dir]
                       build the graph of the module containing dir (default .)
-  %[1]s mcp   [dir]   serve the graph as MCP tools over stdio
+  %[1]s mcp [--index-dir D] [dir]
+                      serve the graph as MCP tools over stdio; reindexes when files change
   %[1]s serve [dir]   open the 3D graph viewer on http://127.0.0.1:7777
   %[1]s version       print the version
 `
@@ -38,7 +39,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "index":
 		return cmdIndex(args[1:], stdout, stderr)
-	case "mcp", "serve":
+	case "mcp":
+		return cmdMCP(args[1:], stderr)
+	case "serve":
 		fmt.Fprintf(stderr, "%s %s: not implemented yet (see docs/ROADMAP.md)\n", version.Name, cmd)
 		return 1
 	default:

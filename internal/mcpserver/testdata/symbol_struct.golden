@@ -1,0 +1,6 @@
+struct shapes.Circle  shapes/circle.go:9-11
+  Circle satisfies Shape, Named and fmt.Stringer with value receivers.
+fields: R float64
+methods: Area() float64, Perimeter() float64, String() string
+implements: shapes.Named, shapes.Shape, fmt.Stringer [ext]
+used: 6 refs from 4 pkgs

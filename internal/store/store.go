@@ -50,7 +50,9 @@ type Meta struct {
 	IndexedAt time.Time            `json:"indexed_at"`
 	Nodes     int                  `json:"nodes"`
 	Edges     int                  `json:"edges"`
-	Files     map[string]FileStamp `json:"files"` // slash path relative to Root
+	Errors    int                  `json:"errors,omitempty"`      // load/type errors: the graph covers what type-checked
+	FirstErr  string               `json:"first_error,omitempty"` // the first of them, as reported
+	Files     map[string]FileStamp `json:"files"`                 // slash path relative to Root
 }
 
 // DefaultDir is where the index of the module at root lives:

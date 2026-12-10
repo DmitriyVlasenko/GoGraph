@@ -1,0 +1,5 @@
+callers of shapes.Total (depth 2)
+shapes.Total
+  cmd/demo.main  cmd/demo/main.go:16
+  shapes.TestTotal  shapes/shape_test.go:6 [test]
+  shapes_test.ExampleTotal  shapes/example_test.go:17 [test]

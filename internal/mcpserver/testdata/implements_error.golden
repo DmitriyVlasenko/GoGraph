@@ -1,0 +1,2 @@
+interface error  [ext]: 1 implementation
+  *shapes.ErrNegative  shapes/errors.go:5
