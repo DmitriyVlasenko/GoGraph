@@ -3,4 +3,4 @@ impact of shapes.worker (depth 3)
 direct (1): shapes.(*Registry).Areas
 transitive (1): cmd/demo.main
 packages: cmd/demo, shapes
-tests: none reach it
+tests to run: none reach it

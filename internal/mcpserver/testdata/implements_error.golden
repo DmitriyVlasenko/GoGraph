@@ -1,2 +1,2 @@
-interface error  [ext]: 1 implementation
+interface error  [ext]: 1 implementation in this module
   *shapes.ErrNegative  shapes/errors.go:5

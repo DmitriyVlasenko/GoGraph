@@ -1,0 +1,6 @@
+impact of shapes.Visitor.Visit (depth 3)
+direct (2): cmd/demo.(*printer).Visit, shapes.Walk
+transitive: none
+packages: cmd/demo, shapes
+tests to run (1): shapes.TestWalk
+test helpers (1): shapes.(*mockVisitor).Visit

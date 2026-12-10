@@ -1,0 +1,3 @@
+callers of shapes.Depth (depth 2)
+shapes.Depth
+  shapes.Depth  shapes/depth.go:9 (recursive)

@@ -1,0 +1,8 @@
+search "notif": 15 matches
+interface orders.Notifier  orders/orders.go:24
+method orders.Notifier.Notify  orders/orders.go:25  (ctx context.Context, o Order) error
+method orders.LogNotifier.Notify  orders/notify.go:14  (ctx context.Context, o Order) error
+method orders.MultiNotifier.Notify  orders/notify.go:34  (ctx context.Context, o Order) error
+method orders.(*EmailNotifier).Notify  orders/notify.go:26  (ctx context.Context, o Order) error
+field orders.Service.notify  orders/orders.go:31  Notifier
+... 9 more (offset=6)

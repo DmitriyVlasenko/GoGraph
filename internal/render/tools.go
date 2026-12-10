@@ -28,7 +28,8 @@ const (
 // display names (never absolute paths). Markers in brackets follow a fact:
 // [iface] possible dispatch through an interface, [go]/[defer] call site in
 // such a statement, [dyn] resolved dynamic call, [test] test code,
-// [ext] outside the module.
+// [ext] outside the module, [ref] a func used as a value (registered or
+// passed, so called from elsewhere).
 
 // Unresolved explains why a name did not resolve to one symbol.
 func Unresolved(e *query.Engine, r query.Resolution) string {
@@ -131,7 +132,7 @@ func Symbol(e *query.Engine, c query.Card) string {
 		w.Line("used: %d callers%s, %d callees, %d other refs", c.Callers, via, c.Callees, c.Refs)
 	case graph.KindPackage, graph.KindFile:
 	default:
-		w.Line("used: %d refs from %d pkgs", c.Refs, c.RefPkgs)
+		w.Line("used: %d refs from %s", c.Refs, plural(c.RefPkgs, "pkg"))
 	}
 	if c.Source != nil {
 		w.Line("source %s:%d-%d", n.File, c.SourceFrom, n.EndLine)
@@ -173,7 +174,13 @@ func Trace(e *query.Engine, t query.Trace) string {
 			if k.Iface {
 				m += " [iface]"
 			}
-			if k.Seen {
+			if k.Ref {
+				m += " [ref]"
+			}
+			switch {
+			case k.Self:
+				m += " (recursive)"
+			case k.Seen:
 				m += " (repeat)"
 			}
 			w.Line("%s%s  %s%s", indent, e.Name(k.ID), where, m)
@@ -188,7 +195,7 @@ func Trace(e *query.Engine, t query.Trace) string {
 		w.Line("  (none)")
 	}
 	if t.HiddenTests > 0 {
-		w.Line("(%d test %s hidden; pass tests=true)", t.HiddenTests, dir)
+		w.Line("(%s hidden; pass tests=true)", plural(t.HiddenTests, "test "+strings.TrimSuffix(dir, "s")))
 	}
 	if t.Omitted > 0 {
 		w.Omit(t.Omitted)
@@ -203,7 +210,13 @@ func Implements(e *query.Engine, r query.Impls) string {
 	w := NewWriter(BudgetImplements)
 	n := e.Node(r.ID)
 	if r.Interface {
-		w.Line("interface %s  %s: %s", e.Name(r.ID), loc(n), plural(len(r.Links), "implementation"))
+		// Only module types are checked: for an external interface the count
+		// is not global, and must not read as if it were.
+		scope := ""
+		if n.External {
+			scope = " in this module"
+		}
+		w.Line("interface %s  %s: %s%s", e.Name(r.ID), loc(n), plural(len(r.Links), "implementation"), scope)
 	} else {
 		w.Line("%s %s  %s: satisfies %s", n.Kind, e.Name(r.ID), loc(n), plural(len(r.Links), "interface"))
 	}
@@ -472,9 +485,12 @@ func Impact(e *query.Engine, r query.Impact) string {
 	hits("transitive", r.Transitive)
 	w.Line("packages: %s", strings.Join(r.Packages, ", "))
 	if len(r.Tests) > 0 {
-		w.Line("tests (%d): %s", len(r.Tests), joinCap(e, r.Tests, 20, e.Name))
+		w.Line("tests to run (%d): %s", len(r.Tests), joinCap(e, r.Tests, 20, e.Name))
 	} else {
-		w.Line("tests: none reach it")
+		w.Line("tests to run: none reach it")
+	}
+	if len(r.TestCode) > 0 {
+		w.Line("test helpers (%d): %s", len(r.TestCode), joinCap(e, r.TestCode, 10, e.Name))
 	}
 	return w.String()
 }

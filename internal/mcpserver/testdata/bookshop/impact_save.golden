@@ -1,0 +1,6 @@
+impact of store.Repository.Save (depth 3)
+direct (3): orders.(*Service).PlaceOrder, store/cached.(*Cached).Save, store/memory.(*Memory).Save
+transitive (2): httpapi.(*Server).handlePlaceOrder, httpapi.NewServer
+packages: httpapi, orders, store/cached, store/memory
+tests to run (1): orders.TestPlaceOrder
+test helpers (1): orders.(*fakeRepo).Save

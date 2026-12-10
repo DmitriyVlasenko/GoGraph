@@ -3,6 +3,8 @@ package query
 import (
 	"cmp"
 	"slices"
+	"strings"
+	"unicode"
 
 	"gograph/internal/graph"
 )
@@ -17,10 +19,11 @@ type Hit struct {
 // Impact is the blast radius of changing a set of symbols.
 type Impact struct {
 	Targets    []graph.NodeID
-	Direct     []Hit    // depth 1, non-test
-	Transitive []Hit    // depth 2+, non-test
-	Packages   []string // display paths of packages with affected non-test code
-	Tests      []graph.NodeID
+	Direct     []Hit          // depth 1, non-test
+	Transitive []Hit          // depth 2+, non-test
+	Packages   []string       // display paths of packages with affected non-test code
+	Tests      []graph.NodeID // runnable: Test*, Example*, Benchmark*, Fuzz* funcs
+	TestCode   []graph.NodeID // other affected declarations in test files (fakes, helpers)
 	Depth      int
 }
 
@@ -30,7 +33,8 @@ type Impact struct {
 //
 // The walk also starts from what a target brings along: the fields and
 // methods of a type, and the interface methods a method implements, so that
-// callers through an interface count ([iface]).
+// callers through an interface count ([iface]). A changed interface method
+// directly affects every method implementing it.
 func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	if depth <= 0 {
 		depth = 3
@@ -55,13 +59,27 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 			}
 		}
 	}
+	// Changing an interface method changes every method implementing it:
+	// those are direct hits, and certain ones, not [iface].
+	var implementations []graph.NodeID
 	for _, id := range slices.Clone(frontier) {
 		for _, im := range e.InterfaceMethods(id) {
 			seed(im, true)
 		}
+		if e.IsInterfaceMethod(id) {
+			implementations = append(implementations, e.Implementations(id)...)
+		}
 	}
 	for d := 1; d <= depth && len(frontier) > 0; d++ {
 		var next []graph.NodeID
+		if d == 1 {
+			for _, m := range implementations {
+				if _, ok := dist[m]; !ok {
+					dist[m] = 1
+					next = append(next, m)
+				}
+			}
+		}
 		for _, id := range frontier {
 			for ed := range e.G.In(id) {
 				switch ed.Kind {
@@ -92,7 +110,11 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 			continue
 		}
 		if n.Test {
-			r.Tests = append(r.Tests, id)
+			if isTestFunc(n) {
+				r.Tests = append(r.Tests, id)
+			} else {
+				r.TestCode = append(r.TestCode, id)
+			}
 			continue
 		}
 		pkgs[e.PkgName(n.Pkg)] = true
@@ -112,9 +134,24 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	slices.SortFunc(r.Direct, byDepth)
 	slices.SortFunc(r.Transitive, byDepth)
 	e.sortByName(r.Tests)
+	e.sortByName(r.TestCode)
 	for p := range pkgs {
 		r.Packages = append(r.Packages, p)
 	}
 	slices.Sort(r.Packages)
 	return r
+}
+
+// isTestFunc reports whether n is a function the go test tool runs:
+// TestXxx, ExampleXxx, BenchmarkXxx or FuzzXxx in a _test.go file.
+func isTestFunc(n *graph.Node) bool {
+	if n.Kind != graph.KindFunc || !strings.HasSuffix(n.File, "_test.go") {
+		return false
+	}
+	for _, p := range []string{"Test", "Example", "Benchmark", "Fuzz"} {
+		if rest, ok := strings.CutPrefix(n.Name, p); ok && (rest == "" || !unicode.IsLower(rune(rest[0]))) {
+			return true
+		}
+	}
+	return false
 }

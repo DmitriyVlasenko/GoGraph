@@ -1,0 +1,4 @@
+interface store.Repository  store/store.go:11: 3 implementations
+  *store/cached.Cached  store/cached/cached.go:13
+  *store/memory.Memory  store/memory/memory.go:13
+  *orders.fakeRepo  orders/orders_test.go:12 [test]

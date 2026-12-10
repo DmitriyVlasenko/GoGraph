@@ -1,0 +1,6 @@
+callers of orders.(*Service).PlaceOrder (depth 3)
+orders.(*Service).PlaceOrder
+  httpapi.(*Server).handlePlaceOrder  httpapi/server.go:52
+    httpapi.NewServer  httpapi/server.go:28 [ref]
+      cmd/bookshop.main  cmd/bookshop/main.go:21
+(1 test caller hidden; pass tests=true)

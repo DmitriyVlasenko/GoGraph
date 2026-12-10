@@ -1,0 +1,10 @@
+package orders  dir orders  2 files (+1 test)
+  Package orders places orders against the catalog and notifies customers.
+imports: catalog store context errors fmt log time (tests: testing)
+imported by: cmd/bookshop, httpapi
+interfaces (1): Notifier{Notify}
+structs (4): EmailNotifier{From Send} LogNotifier{} Order{ID BookID Quantity Total PlacedAt} Service{repo notify seq}
+types (1): MultiNotifier []Notifier
+funcs (1): NewService(repo store.Repository, n Notifier) *Service
+methods (4): *EmailNotifier: Notify; LogNotifier: Notify; MultiNotifier: Notify; *Service: PlaceOrder
+tests (3): TestPlaceOrder fakeRepo recordNotifier

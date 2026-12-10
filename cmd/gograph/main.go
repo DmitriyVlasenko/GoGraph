@@ -17,6 +17,8 @@ Usage:
                       build the graph of the module containing dir (default .)
   %[1]s mcp [--index-dir D] [dir]
                       serve the graph as MCP tools over stdio; reindexes when files change
+  %[1]s call [-C dir] [--index-dir D] <tool> ['{"arg": value}']
+                      run one MCP tool and print its answer, e.g. call trace '{"name":"Total"}'
   %[1]s serve [dir]   open the 3D graph viewer on http://127.0.0.1:7777
   %[1]s version       print the version
 `
@@ -41,6 +43,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdIndex(args[1:], stdout, stderr)
 	case "mcp":
 		return cmdMCP(args[1:], stderr)
+	case "call":
+		return cmdCall(args[1:], stdout, stderr)
 	case "serve":
 		fmt.Fprintf(stderr, "%s %s: not implemented yet (see docs/ROADMAP.md)\n", version.Name, cmd)
 		return 1

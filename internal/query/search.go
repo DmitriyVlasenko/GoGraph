@@ -97,12 +97,19 @@ func (e *Engine) Search(o SearchOpts) (SearchResult, error) {
 	return res, nil
 }
 
+// rank scores name against q (ql: q lower-cased). Smart case, as in
+// ripgrep: an all-lowercase query ignores case entirely; a query with an
+// upper-case letter prefers names in the same case.
 func rank(name, q, ql, display, qn string) (int, bool) {
 	nl := strings.ToLower(name)
+	cased := name
+	if q == ql {
+		cased = nl
+	}
 	switch {
-	case name == q:
+	case cased == q:
 		return rankExact, true
-	case strings.HasPrefix(name, q):
+	case strings.HasPrefix(cased, q):
 		return rankPrefixCase, true
 	case nl == ql:
 		return rankExactFold, true

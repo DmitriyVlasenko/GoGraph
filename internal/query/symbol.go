@@ -1,6 +1,9 @@
 package query
 
 import (
+	"cmp"
+	"slices"
+
 	"gograph/internal/graph"
 )
 
@@ -45,6 +48,10 @@ func (e *Engine) Symbol(id graph.NodeID, source bool) Card {
 			c.Methods = append(c.Methods, ch)
 		}
 	}
+	// Fields read best in declaration order; methods stay sorted by name.
+	slices.SortStableFunc(c.Fields, func(a, b graph.NodeID) int {
+		return cmp.Compare(e.Node(a).Line, e.Node(b).Line)
+	})
 	for ed := range e.G.Out(id, graph.EdgeEmbeds) {
 		c.Embeds = append(c.Embeds, ed.To)
 	}

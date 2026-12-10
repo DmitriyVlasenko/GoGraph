@@ -4,4 +4,4 @@ shapes.Total
     fixture.Measure.Area  fixture.go:21 [iface]
     shapes.(*Square).Area  shapes/square.go:9 [iface]
     shapes.Circle.Area  shapes/circle.go:14 [iface]
-(1 test callees hidden; pass tests=true)
+(1 test callee hidden; pass tests=true)

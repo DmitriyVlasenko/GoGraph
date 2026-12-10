@@ -1,0 +1,7 @@
+refs to catalog.ErrNotFound: 3 in 3 files
+httpapi/server.go
+  64 httpapi.writeError: case errors.Is(err, catalog.ErrNotFound):
+orders/orders_test.go
+  19 orders.(*fakeRepo).Get [test]: return catalog.Book{}, catalog.ErrNotFound
+store/memory/memory.go
+  33 store/memory.(*Memory).Get: return catalog.Book{}, catalog.ErrNotFound

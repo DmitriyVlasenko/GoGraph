@@ -1,0 +1,3 @@
+method orders.(*Service).PlaceOrder(ctx context.Context, bookID string, qty int) (Order, error)  orders/orders.go:41-66
+  PlaceOrder reserves qty copies of a book and notifies asynchronously.
+used: 2 callers, 7 callees, 0 other refs

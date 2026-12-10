@@ -28,3 +28,14 @@ go build ./...
 go test ./...
 go run ./cmd/gograph version
 ```
+
+## Try it
+
+```sh
+go run ./cmd/gograph call -C examples/bookshop implements '{"name":"store.Repository"}'
+go run ./cmd/gograph call -C examples/bookshop trace '{"name":"PlaceOrder","depth":3}'
+```
+
+`gograph mcp [dir]` serves the same tools to an MCP client. This repo's `.mcp.json` does that
+for Claude Code. See [examples/bookshop](examples/bookshop/README.md) for a first token
+comparison against grep.

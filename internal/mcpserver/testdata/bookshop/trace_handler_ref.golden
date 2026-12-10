@@ -1,0 +1,4 @@
+callers of httpapi.(*Server).handlePlaceOrder (depth 2)
+httpapi.(*Server).handlePlaceOrder
+  httpapi.NewServer  httpapi/server.go:28 [ref]
+    cmd/bookshop.main  cmd/bookshop/main.go:21

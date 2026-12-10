@@ -1,0 +1,7 @@
+callers of internal/lru.(*Cache).Put (depth 2)
+internal/lru.(*Cache).Put
+  store/cached.(*Cached).Get  store/cached/cached.go:32
+    orders.(*Service).PlaceOrder  orders/orders.go:45 [iface]
+  store/cached.(*Cached).Save  store/cached/cached.go:42
+    orders.(*Service).PlaceOrder  orders/orders.go:53 [iface] (repeat)
+(1 test caller hidden; pass tests=true)

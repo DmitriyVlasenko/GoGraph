@@ -68,3 +68,27 @@ func TestIndexFixture(t *testing.T) {
 		t.Errorf("index is stale right after indexing: %v", changed)
 	}
 }
+
+func TestCall(t *testing.T) {
+	idx := t.TempDir()
+	for _, tc := range []struct {
+		args   []string
+		code   int
+		stdout string
+		stderr string
+	}{
+		{[]string{"call", "-C", "../../testdata/fixture", "--index-dir", idx, "implements", `{"name":"shapes.Shape"}`}, 0, "interface shapes.Shape  shapes/shape.go:9: 4 implementations", ""},
+		{[]string{"call", "-C", "../../testdata/fixture", "--index-dir", idx, "overview"}, 0, "module example.com/fixture:", ""},
+		{[]string{"call", "-C", "../../testdata/fixture", "--index-dir", idx, "nosuchtool"}, 1, "", "nosuchtool"},
+		{[]string{"call", "-C", "../../testdata/fixture", "trace", "{not json"}, 2, "", "must be a JSON object"},
+		{[]string{"call"}, 2, "", "usage:"},
+	} {
+		var out, errb bytes.Buffer
+		if code := run(tc.args, &out, &errb); code != tc.code {
+			t.Errorf("run(%v) = %d, want %d; stderr: %s", tc.args, code, tc.code, errb.String())
+		}
+		if !strings.Contains(out.String(), tc.stdout) || !strings.Contains(errb.String(), tc.stderr) {
+			t.Errorf("run(%v):\nstdout %q\nstderr %q", tc.args, out.String(), errb.String())
+		}
+	}
+}

@@ -111,38 +111,80 @@ var goldenCases = []struct {
 	{"impact_method", "impact", map[string]any{"names": []string{"shapes.(*Square).Area"}}},
 	{"impact_iface", "impact", map[string]any{"names": []string{"shapes.Visitor"}}},
 	{"impact_mixed", "impact", map[string]any{"names": []string{"Nope", "shapes.worker"}}},
+	{"impact_iface_method", "impact", map[string]any{"names": []string{"shapes.Visitor.Visit"}}},
+	{"trace_in_ref", "trace", map[string]any{"name": "smaller"}},
+	{"trace_recursive", "trace", map[string]any{"name": "Depth"}},
+	{"trace_out_ref", "trace", map[string]any{"name": "smallest", "direction": "out"}},
 }
 
 func TestToolsGolden(t *testing.T) {
 	_, cs := connect(t, fixtureDir)
 	for _, c := range goldenCases {
+		t.Run(c.file, func(t *testing.T) { checkGolden(t, cs, "testdata", c.file, c.tool, c.args) })
+	}
+}
+
+// The questions examples/bookshop/compare.sh measures, plus the cases that
+// bookshop exposed (self-dispatch through an interface, smart case, field
+// order). These outputs are what the example's README describes.
+var bookshopCases = []struct {
+	file string
+	tool string
+	args map[string]any
+}{
+	{"implements_repository", "implements", map[string]any{"name": "store.Repository"}},
+	{"trace_placeorder", "trace", map[string]any{"name": "PlaceOrder", "depth": 3}},
+	{"impact_save", "impact", map[string]any{"names": []string{"store.Repository.Save"}}},
+	{"implements_handler", "implements", map[string]any{"name": "net/http.Handler"}},
+	{"package_orders", "package", map[string]any{"path": "orders"}},
+	{"refs_errnotfound", "refs", map[string]any{"name": "catalog.ErrNotFound"}},
+	{"symbol_placeorder", "symbol", map[string]any{"name": "PlaceOrder"}},
+	{"trace_lru_put", "trace", map[string]any{"name": "lru.Cache.Put"}},
+	{"search_notif", "search", map[string]any{"query": "notif", "limit": 6}},
+	{"symbol_cached", "symbol", map[string]any{"name": "Cached"}},
+	{"trace_handler_ref", "trace", map[string]any{"name": "handlePlaceOrder"}},
+}
+
+func TestBookshopGolden(t *testing.T) {
+	_, cs := connect(t, "../../examples/bookshop")
+	for _, c := range bookshopCases {
 		t.Run(c.file, func(t *testing.T) {
-			got := call(t, cs, c.tool, c.args)
-			if strings.ContainsAny(got, "\r") || strings.Contains(got, `:\`) || strings.Contains(got, "/Users/") {
-				t.Errorf("output leaks \\r or an absolute path:\n%s", got)
-			}
-			budget := budgets[c.tool]
-			if c.args["source"] == true {
-				budget += render.BudgetSource
-			}
-			if n := render.EstimateTokens(got); n > budget {
-				t.Errorf("%d tokens, budget %d", n, budget)
-			}
-			golden := filepath.Join("testdata", c.file+".golden")
-			if *update {
-				if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
-					t.Fatal(err)
-				}
-				return
-			}
-			want, err := os.ReadFile(golden)
-			if err != nil {
-				t.Fatalf("%v (run: go test ./internal/mcpserver -update)", err)
-			}
-			if got != string(want) {
-				t.Errorf("output differs from %s\n--- got\n%s--- want\n%s", golden, got, want)
-			}
+			checkGolden(t, cs, filepath.Join("testdata", "bookshop"), c.file, c.tool, c.args)
 		})
+	}
+}
+
+// checkGolden calls a tool and compares its output with dir/file.golden,
+// after checking the output's budget and that it leaks no absolute paths.
+func checkGolden(t *testing.T, cs *mcp.ClientSession, dir, file, tool string, args map[string]any) {
+	t.Helper()
+	got := call(t, cs, tool, args)
+	if strings.ContainsAny(got, "\r") || strings.Contains(got, `:\`) || strings.Contains(got, "/Users/") {
+		t.Errorf("output leaks \\r or an absolute path:\n%s", got)
+	}
+	budget := budgets[tool]
+	if args["source"] == true {
+		budget += render.BudgetSource
+	}
+	if n := render.EstimateTokens(got); n > budget {
+		t.Errorf("%d tokens, budget %d", n, budget)
+	}
+	golden := filepath.Join(dir, file+".golden")
+	if *update {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatalf("%v (run: go test ./internal/mcpserver -update)", err)
+	}
+	if got != string(want) {
+		t.Errorf("output differs from %s\n--- got\n%s--- want\n%s", golden, got, want)
 	}
 }
 

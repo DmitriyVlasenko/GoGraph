@@ -149,6 +149,11 @@ var requiredEdges = []edgeFact{
 	{graph.EdgeCalls, sh + ".Drain", "io.Closer.Close", []int32{27}, ""},
 	{graph.EdgeImplements, sh + ".Handle", "io.Closer", nil, "ptr"},
 	{graph.EdgeImplements, sh + ".Handle", "io.ReadCloser", nil, "ptr"},
+	// Direct recursion is a proven call edge.
+	{graph.EdgeCalls, sh + ".Depth", sh + ".Depth", []int32{9}, ""},
+	// Funcs used as values are references, never calls.
+	{graph.EdgeCalls, demo + ".smallest", demo + ".pick", []int32{18}, ""},
+	{graph.EdgeReferences, demo + ".smallest", demo + ".smaller", []int32{18}, ""},
 	// Local types: the call through the local interface z has no edge.
 	{graph.EdgeCalls, sh + ".Largest", sh + ".Shape.Area", []int32{10}, ""},
 	{graph.EdgeReferences, sh + ".Largest", sh + ".Shape", []int32{5, 7}, ""},
@@ -174,6 +179,7 @@ var forbiddenEdges = []forbiddenEdge{
 	{graph.EdgeCalls, sh + ".Map", "", "the call through f has no static target"},
 	{graph.EdgeCalls, m + ".Measure.Area", "", "m() calls a func value; no static target"},
 	{graph.EdgeReferences, "", "error", "uses of error are not recorded (D-010)"},
+	{graph.EdgeCalls, "", demo + ".smaller", "smaller is only passed as a value"},
 }
 
 type nodeFact struct {

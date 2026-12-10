@@ -10,6 +10,7 @@ calls example.com/fixture/cmd/demo.main -> example.com/fixture/shapes.Total @16
 calls example.com/fixture/cmd/demo.main -> fmt.Println @16
 calls example.com/fixture/cmd/demo.main -> fmt.Println @20
 calls example.com/fixture/cmd/demo.main -> fmt.Sprint @18
+calls example.com/fixture/cmd/demo.smallest -> example.com/fixture/cmd/demo.pick @18
 calls example.com/fixture/cmd/demo.useGenerics -> example.com/fixture/shapes.(*List).Push @8
 calls example.com/fixture/cmd/demo.useGenerics -> example.com/fixture/shapes.List.Len @10
 calls example.com/fixture/cmd/demo.useGenerics -> example.com/fixture/shapes.Map @9
@@ -21,6 +22,7 @@ calls example.com/fixture/shapes.(*Registry).Areas -> example.com/fixture/shapes
 calls example.com/fixture/shapes.(*Registry).Areas -> sync.(*Mutex).Lock @20
 calls example.com/fixture/shapes.(*Registry).Areas -> sync.(*Mutex).Unlock @21 [defer]
 calls example.com/fixture/shapes.Circle.String -> fmt.Sprintf @20
+calls example.com/fixture/shapes.Depth -> example.com/fixture/shapes.Depth @9
 calls example.com/fixture/shapes.Drain -> io.Closer.Close @27
 calls example.com/fixture/shapes.Largest -> example.com/fixture/shapes.Shape.Area @10
 calls example.com/fixture/shapes.TestTotal -> example.com/fixture/shapes.Total @6 [test]
@@ -39,12 +41,14 @@ contains example.com/fixture.Measure -> example.com/fixture.Measure.Perimeter
 contains example.com/fixture/cmd/demo -> file:cmd/demo/generic.go
 contains example.com/fixture/cmd/demo -> file:cmd/demo/logging.go
 contains example.com/fixture/cmd/demo -> file:cmd/demo/main.go
+contains example.com/fixture/cmd/demo -> file:cmd/demo/values.go
 contains example.com/fixture/cmd/demo -> file:cmd/demo/visit.go
 contains example.com/fixture/cmd/demo.printer -> example.com/fixture/cmd/demo.(*printer).Visit
 contains example.com/fixture/cmd/demo.printer -> example.com/fixture/cmd/demo.printer.n
 contains example.com/fixture/log -> file:log/log.go
 contains example.com/fixture/shapes -> file:shapes/circle.go
 contains example.com/fixture/shapes -> file:shapes/closer.go
+contains example.com/fixture/shapes -> file:shapes/depth.go
 contains example.com/fixture/shapes -> file:shapes/errors.go
 contains example.com/fixture/shapes -> file:shapes/list.go
 contains example.com/fixture/shapes -> file:shapes/local.go
@@ -86,6 +90,9 @@ contains file:a_test.go -> example.com/fixture.init.2
 contains file:cmd/demo/generic.go -> example.com/fixture/cmd/demo.useGenerics
 contains file:cmd/demo/logging.go -> example.com/fixture/cmd/demo.logBoth
 contains file:cmd/demo/main.go -> example.com/fixture/cmd/demo.main
+contains file:cmd/demo/values.go -> example.com/fixture/cmd/demo.pick
+contains file:cmd/demo/values.go -> example.com/fixture/cmd/demo.smaller
+contains file:cmd/demo/values.go -> example.com/fixture/cmd/demo.smallest
 contains file:cmd/demo/visit.go -> example.com/fixture/cmd/demo.printer
 contains file:fixture.go -> example.com/fixture.Default
 contains file:fixture.go -> example.com/fixture.Measure
@@ -98,6 +105,7 @@ contains file:log/log.go -> example.com/fixture/log.Println
 contains file:shapes/circle.go -> example.com/fixture/shapes.Circle
 contains file:shapes/closer.go -> example.com/fixture/shapes.Drain
 contains file:shapes/closer.go -> example.com/fixture/shapes.Handle
+contains file:shapes/depth.go -> example.com/fixture/shapes.Depth
 contains file:shapes/errors.go -> example.com/fixture/shapes.ErrNegative
 contains file:shapes/example_test.go -> example.com/fixture/shapes_test.ExampleTotal
 contains file:shapes/example_test.go -> example.com/fixture/shapes_test.stamp
@@ -159,11 +167,13 @@ node file file:a_test.go a_test.go:1-5 [test]
 node file file:cmd/demo/generic.go cmd/demo/generic.go:1-11
 node file file:cmd/demo/logging.go cmd/demo/logging.go:1-13
 node file file:cmd/demo/main.go cmd/demo/main.go:1-21
+node file file:cmd/demo/values.go cmd/demo/values.go:1-18
 node file file:cmd/demo/visit.go cmd/demo/visit.go:1-13
 node file file:fixture.go fixture.go:1-33
 node file file:log/log.go log/log.go:1-8
 node file file:shapes/circle.go shapes/circle.go:1-20
 node file file:shapes/closer.go shapes/closer.go:1-27
+node file file:shapes/depth.go shapes/depth.go:1-10
 node file file:shapes/errors.go shapes/errors.go:1-9
 node file file:shapes/example_test.go shapes/example_test.go:1-19 [test]
 node file file:shapes/list.go shapes/list.go:1-13
@@ -180,8 +190,12 @@ node func example.com/fixture.init.1 fixture.go:33-33 :: ()
 node func example.com/fixture.init.2 a_test.go:5-5 [test] :: ()
 node func example.com/fixture/cmd/demo.logBoth cmd/demo/logging.go:10-13 :: ()
 node func example.com/fixture/cmd/demo.main cmd/demo/main.go:10-21 :: ()
+node func example.com/fixture/cmd/demo.pick cmd/demo/values.go:4-12 :: (xs []float64, less func(a float64, b float64) bool) float64
+node func example.com/fixture/cmd/demo.smaller cmd/demo/values.go:16-16 :: (a float64, b float64) bool
+node func example.com/fixture/cmd/demo.smallest cmd/demo/values.go:18-18 :: (xs []float64) float64
 node func example.com/fixture/cmd/demo.useGenerics cmd/demo/generic.go:6-11 :: () int
 node func example.com/fixture/log.Println log/log.go:8-8 :: (msg string)
+node func example.com/fixture/shapes.Depth shapes/depth.go:5-10 :: (n int) int
 node func example.com/fixture/shapes.Drain shapes/closer.go:27-27 :: (rc io.ReadCloser) error
 node func example.com/fixture/shapes.Largest shapes/local.go:5-15 :: (shapes []Shape) Shape
 node func example.com/fixture/shapes.Map shapes/registry.go:37-43 :: [T, U any](xs []T, f func(T) U) []U
@@ -281,6 +295,7 @@ references example.com/fixture/cmd/demo.main -> example.com/fixture/shapes.Shape
 references example.com/fixture/cmd/demo.main -> example.com/fixture/shapes.Shape @17
 references example.com/fixture/cmd/demo.main -> example.com/fixture/shapes.Square @13
 references example.com/fixture/cmd/demo.main -> example.com/fixture/shapes.Square.Side @13
+references example.com/fixture/cmd/demo.smallest -> example.com/fixture/cmd/demo.smaller @18
 references example.com/fixture/cmd/demo.useGenerics -> example.com/fixture/shapes.List @7
 references example.com/fixture/shapes.(*ErrNegative).Error -> example.com/fixture/shapes.ErrNegative.Dim @9
 references example.com/fixture/shapes.(*Handle).Close -> example.com/fixture/shapes.Handle.closed @19

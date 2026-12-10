@@ -99,3 +99,18 @@ func TestBuildBrokenModule(t *testing.T) {
 		t.Error("a method on an undefined type got a node")
 	}
 }
+
+// The example modules must keep indexing cleanly: they are what users try
+// first, and what the token comparisons are measured on.
+func TestBuildExamples(t *testing.T) {
+	for _, dir := range []string{"../../examples/bookshop"} {
+		g, rep, err := Build(dir)
+		if err != nil {
+			t.Fatalf("Build(%s): %v", dir, err)
+		}
+		if rep.ErrorCount != 0 || rep.Unresolved != 0 {
+			t.Errorf("%s: %d errors %v, %d unresolved %v", dir, rep.ErrorCount, rep.Errors, rep.Unresolved, rep.UnresolvedSample)
+		}
+		checkInvariants(t, g)
+	}
+}

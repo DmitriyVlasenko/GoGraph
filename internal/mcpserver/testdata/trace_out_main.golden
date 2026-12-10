@@ -14,4 +14,4 @@ cmd/demo.main
   shapes.Total  shapes/shape.go:21
     shapes.Shape.Area  shapes/shape.go:10 (repeat)
   [ext] fmt.Println, fmt.Sprint
-(1 test callees hidden; pass tests=true)
+(1 test callee hidden; pass tests=true)

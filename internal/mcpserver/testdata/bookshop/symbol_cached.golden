@@ -1,0 +1,6 @@
+struct store/cached.Cached  store/cached/cached.go:13-16
+  Cached serves reads from a cache and writes through to the next store.
+fields: next store.Repository, cache *lru.Cache[string, catalog.Book]
+methods: Get(ctx context.Context, id string) (catalog.Book, error), List(ctx context.Context) ([]catalog.Book, error), Save(ctx context.Context, b catalog.Book) error
+implements: store.Repository (as *Cached)
+used: 2 refs from 1 pkg

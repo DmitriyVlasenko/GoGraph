@@ -1,5 +1,6 @@
 impact of shapes.Visitor (depth 3)
-direct (2): cmd/demo.printer, shapes.Walk
+direct (3): cmd/demo.(*printer).Visit, cmd/demo.printer, shapes.Walk
 transitive: none
 packages: cmd/demo, shapes
-tests (2): shapes.TestWalk, shapes.mockVisitor
+tests to run (1): shapes.TestWalk
+test helpers (2): shapes.(*mockVisitor).Visit, shapes.mockVisitor

@@ -1,0 +1,3 @@
+callers of cmd/demo.smaller (depth 2)
+cmd/demo.smaller
+  cmd/demo.smallest  cmd/demo/values.go:18 [ref]
