@@ -1,0 +1,92 @@
+[
+ {
+  "id": "example.com/fixture/shapes.Shape",
+  "name": "shapes.Shape",
+  "kind": "interface",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture.Shape",
+  "name": "fixture.Shape",
+  "kind": "alias",
+  "rel": "fixture"
+ },
+ {
+  "id": "example.com/fixture/shapes.Map",
+  "name": "shapes.Map",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.List",
+  "name": "shapes.List",
+  "kind": "struct",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Walk",
+  "name": "shapes.Walk",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Depth",
+  "name": "shapes.Depth",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Drain",
+  "name": "shapes.Drain",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Named",
+  "name": "shapes.Named",
+  "kind": "interface",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Total",
+  "name": "shapes.Total",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Circle",
+  "name": "shapes.Circle",
+  "kind": "struct",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Handle",
+  "name": "shapes.Handle",
+  "kind": "struct",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Square",
+  "name": "shapes.Square",
+  "kind": "struct",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Largest",
+  "name": "shapes.Largest",
+  "kind": "func",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Visitor",
+  "name": "shapes.Visitor",
+  "kind": "interface",
+  "rel": "shapes"
+ },
+ {
+  "id": "example.com/fixture/shapes.Circle.R",
+  "name": "shapes.Circle.R",
+  "kind": "field",
+  "rel": "shapes"
+ }
+]

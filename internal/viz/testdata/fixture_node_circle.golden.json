@@ -1,0 +1,50 @@
+{
+ "node": {
+  "id": "example.com/fixture/shapes.Circle",
+  "name": "shapes.Circle",
+  "kind": "struct",
+  "group": "shapes",
+  "file": "shapes/circle.go",
+  "line": 9
+ },
+ "text": "struct shapes.Circle  shapes/circle.go:9-11\n  Circle satisfies Shape, Named and fmt.Stringer with value receivers.\nfields: R float64\nmethods: Area() float64, Perimeter() float64, String() string\nimplements: shapes.Named, shapes.Shape, fmt.Stringer [ext]\nused: 6 refs from 4 pkgs\nsource shapes/circle.go:9-11\n9 type Circle struct {\n10 \tR float64\n11 }\n",
+ "related": [
+  {
+   "id": "example.com/fixture/shapes.Named",
+   "name": "shapes.Named",
+   "kind": "interface",
+   "rel": "implements"
+  },
+  {
+   "id": "example.com/fixture/shapes.Shape",
+   "name": "shapes.Shape",
+   "kind": "interface",
+   "rel": "implements"
+  },
+  {
+   "id": "fmt.Stringer",
+   "name": "fmt.Stringer",
+   "kind": "interface",
+   "rel": "implements"
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.Area",
+   "name": "shapes.Circle.Area",
+   "kind": "method",
+   "rel": "member"
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.Perimeter",
+   "name": "shapes.Circle.Perimeter",
+   "kind": "method",
+   "rel": "member"
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.String",
+   "name": "shapes.Circle.String",
+   "kind": "method",
+   "rel": "member"
+  }
+ ],
+ "pkg": "shapes"
+}

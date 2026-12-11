@@ -1,0 +1,615 @@
+{
+ "view": "symbols",
+ "title": "orders",
+ "nodes": [
+  {
+   "id": "example.com/bookshop/catalog.Book.Price",
+   "name": "catalog.Book.Price",
+   "kind": "method",
+   "group": "catalog",
+   "size": 1,
+   "file": "catalog/book.go",
+   "line": 25,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/cmd/bookshop.main",
+   "name": "cmd/bookshop.main",
+   "kind": "func",
+   "group": "cmd/bookshop",
+   "size": 1,
+   "file": "cmd/bookshop/main.go",
+   "line": 15,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/httpapi.(*Server).handlePlaceOrder",
+   "name": "httpapi.(*Server).handlePlaceOrder",
+   "kind": "method",
+   "group": "httpapi",
+   "size": 1,
+   "file": "httpapi/server.go",
+   "line": 46,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+   "name": "orders.(*EmailNotifier).Notify",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 26
+  },
+  {
+   "id": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "name": "orders.(*Service).PlaceOrder",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 41
+  },
+  {
+   "id": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "name": "orders.(*Service).notifyAsync",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 68
+  },
+  {
+   "id": "example.com/bookshop/orders.(*fakeRepo).Get",
+   "name": "orders.(*fakeRepo).Get",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 16,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.(*fakeRepo).List",
+   "name": "orders.(*fakeRepo).List",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 29,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.(*fakeRepo).Save",
+   "name": "orders.(*fakeRepo).Save",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 24,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.EmailNotifier",
+   "name": "orders.EmailNotifier",
+   "kind": "struct",
+   "group": "orders",
+   "size": 3,
+   "file": "orders/notify.go",
+   "line": 20
+  },
+  {
+   "id": "example.com/bookshop/orders.EmailNotifier.From",
+   "name": "orders.EmailNotifier.From",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 21
+  },
+  {
+   "id": "example.com/bookshop/orders.EmailNotifier.Send",
+   "name": "orders.EmailNotifier.Send",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 22
+  },
+  {
+   "id": "example.com/bookshop/orders.LogNotifier",
+   "name": "orders.LogNotifier",
+   "kind": "struct",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 11
+  },
+  {
+   "id": "example.com/bookshop/orders.LogNotifier.Notify",
+   "name": "orders.LogNotifier.Notify",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 14
+  },
+  {
+   "id": "example.com/bookshop/orders.MultiNotifier",
+   "name": "orders.MultiNotifier",
+   "kind": "type",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 31
+  },
+  {
+   "id": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "name": "orders.MultiNotifier.Notify",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/notify.go",
+   "line": 34
+  },
+  {
+   "id": "example.com/bookshop/orders.NewService",
+   "name": "orders.NewService",
+   "kind": "func",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 36
+  },
+  {
+   "id": "example.com/bookshop/orders.Notifier",
+   "name": "orders.Notifier",
+   "kind": "interface",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 24
+  },
+  {
+   "id": "example.com/bookshop/orders.Notifier.Notify",
+   "name": "orders.Notifier.Notify",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 25
+  },
+  {
+   "id": "example.com/bookshop/orders.Order",
+   "name": "orders.Order",
+   "kind": "struct",
+   "group": "orders",
+   "size": 5,
+   "file": "orders/orders.go",
+   "line": 15
+  },
+  {
+   "id": "example.com/bookshop/orders.Order.BookID",
+   "name": "orders.Order.BookID",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 17
+  },
+  {
+   "id": "example.com/bookshop/orders.Order.ID",
+   "name": "orders.Order.ID",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 16
+  },
+  {
+   "id": "example.com/bookshop/orders.Order.PlacedAt",
+   "name": "orders.Order.PlacedAt",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 20
+  },
+  {
+   "id": "example.com/bookshop/orders.Order.Quantity",
+   "name": "orders.Order.Quantity",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 18
+  },
+  {
+   "id": "example.com/bookshop/orders.Order.Total",
+   "name": "orders.Order.Total",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 19
+  },
+  {
+   "id": "example.com/bookshop/orders.Service",
+   "name": "orders.Service",
+   "kind": "struct",
+   "group": "orders",
+   "size": 5,
+   "file": "orders/orders.go",
+   "line": 29
+  },
+  {
+   "id": "example.com/bookshop/orders.Service.notify",
+   "name": "orders.Service.notify",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 31
+  },
+  {
+   "id": "example.com/bookshop/orders.Service.repo",
+   "name": "orders.Service.repo",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 30
+  },
+  {
+   "id": "example.com/bookshop/orders.Service.seq",
+   "name": "orders.Service.seq",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders.go",
+   "line": 32
+  },
+  {
+   "id": "example.com/bookshop/orders.TestPlaceOrder",
+   "name": "orders.TestPlaceOrder",
+   "kind": "func",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 38,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.fakeRepo",
+   "name": "orders.fakeRepo",
+   "kind": "struct",
+   "group": "orders",
+   "size": 4,
+   "file": "orders/orders_test.go",
+   "line": 12,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.fakeRepo.books",
+   "name": "orders.fakeRepo.books",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 13,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.recordNotifier",
+   "name": "orders.recordNotifier",
+   "kind": "struct",
+   "group": "orders",
+   "size": 2,
+   "file": "orders/orders_test.go",
+   "line": 31,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.recordNotifier.Notify",
+   "name": "orders.recordNotifier.Notify",
+   "kind": "method",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 33,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/orders.recordNotifier.got",
+   "name": "orders.recordNotifier.got",
+   "kind": "field",
+   "group": "orders",
+   "size": 1,
+   "file": "orders/orders_test.go",
+   "line": 31,
+   "test": true
+  },
+  {
+   "id": "example.com/bookshop/store.Repository",
+   "name": "store.Repository",
+   "kind": "interface",
+   "group": "store",
+   "size": 3,
+   "file": "store/store.go",
+   "line": 11,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/store.Repository.Get",
+   "name": "store.Repository.Get",
+   "kind": "method",
+   "group": "store",
+   "size": 1,
+   "file": "store/store.go",
+   "line": 12,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/store.Repository.Save",
+   "name": "store.Repository.Save",
+   "kind": "method",
+   "group": "store",
+   "size": 1,
+   "file": "store/store.go",
+   "line": 13,
+   "outer": true
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/bookshop/cmd/bookshop.main",
+   "target": "example.com/bookshop/orders.NewService",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/httpapi.(*Server).handlePlaceOrder",
+   "target": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/catalog.Book.Price",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "go"
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/store.Repository.Get",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/store.Repository.Save",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "target": "example.com/bookshop/orders.Notifier.Notify",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.EmailNotifier",
+   "target": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.EmailNotifier",
+   "target": "example.com/bookshop/orders.EmailNotifier.From",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.EmailNotifier",
+   "target": "example.com/bookshop/orders.EmailNotifier.Send",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.EmailNotifier",
+   "target": "example.com/bookshop/orders.Notifier",
+   "kind": "implements",
+   "weight": 2,
+   "flags": "ptr"
+  },
+  {
+   "source": "example.com/bookshop/orders.LogNotifier",
+   "target": "example.com/bookshop/orders.LogNotifier.Notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.LogNotifier",
+   "target": "example.com/bookshop/orders.Notifier",
+   "kind": "implements",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.MultiNotifier",
+   "target": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.MultiNotifier",
+   "target": "example.com/bookshop/orders.Notifier",
+   "kind": "implements",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "target": "example.com/bookshop/orders.Notifier.Notify",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.Notifier",
+   "target": "example.com/bookshop/orders.Notifier.Notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Notifier.Notify",
+   "target": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Notifier.Notify",
+   "target": "example.com/bookshop/orders.LogNotifier.Notify",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Notifier.Notify",
+   "target": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Notifier.Notify",
+   "target": "example.com/bookshop/orders.recordNotifier.Notify",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Order",
+   "target": "example.com/bookshop/orders.Order.BookID",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Order",
+   "target": "example.com/bookshop/orders.Order.ID",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Order",
+   "target": "example.com/bookshop/orders.Order.PlacedAt",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Order",
+   "target": "example.com/bookshop/orders.Order.Quantity",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Order",
+   "target": "example.com/bookshop/orders.Order.Total",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Service",
+   "target": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Service",
+   "target": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Service",
+   "target": "example.com/bookshop/orders.Service.notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Service",
+   "target": "example.com/bookshop/orders.Service.repo",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.Service",
+   "target": "example.com/bookshop/orders.Service.seq",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.TestPlaceOrder",
+   "target": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "kind": "calls",
+   "weight": 4
+  },
+  {
+   "source": "example.com/bookshop/orders.TestPlaceOrder",
+   "target": "example.com/bookshop/orders.NewService",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.fakeRepo",
+   "target": "example.com/bookshop/orders.(*fakeRepo).Get",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.fakeRepo",
+   "target": "example.com/bookshop/orders.(*fakeRepo).List",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.fakeRepo",
+   "target": "example.com/bookshop/orders.(*fakeRepo).Save",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.fakeRepo",
+   "target": "example.com/bookshop/orders.fakeRepo.books",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.fakeRepo",
+   "target": "example.com/bookshop/store.Repository",
+   "kind": "implements",
+   "weight": 1,
+   "flags": "ptr"
+  },
+  {
+   "source": "example.com/bookshop/orders.recordNotifier",
+   "target": "example.com/bookshop/orders.Notifier",
+   "kind": "implements",
+   "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.recordNotifier",
+   "target": "example.com/bookshop/orders.recordNotifier.Notify",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders.recordNotifier",
+   "target": "example.com/bookshop/orders.recordNotifier.got",
+   "kind": "contains",
+   "weight": 1
+  }
+ ],
+ "omitted": 0
+}

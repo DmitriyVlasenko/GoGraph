@@ -1,0 +1,45 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "viewer-bookshop",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "./cmd/gograph",
+        "serve",
+        "--addr",
+        "127.0.0.1:7777",
+        "examples/bookshop"
+      ],
+      "port": 7777
+    },
+    {
+      "name": "viewer-self",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "./cmd/gograph",
+        "serve",
+        "--addr",
+        "127.0.0.1:7778",
+        "."
+      ],
+      "port": 7778
+    },
+    {
+      "name": "lens-demo",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "./internal/devtools/lensdemo",
+        "-addr",
+        "127.0.0.1:7781",
+        "-gap",
+        "3s",
+        "examples/bookshop"
+      ],
+      "port": 7781
+    }
+  ]
+}

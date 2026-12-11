@@ -15,11 +15,13 @@ const usage = `%[1]s: a compiler-accurate code graph of a Go module, for AI agen
 Usage:
   %[1]s index [--index-dir D] [dir]
                       build the graph of the module containing dir (default .)
-  %[1]s mcp [--index-dir D] [dir]
-                      serve the graph as MCP tools over stdio; reindexes when files change
+  %[1]s mcp [--viz 127.0.0.1:7780] [--index-dir D] [dir]
+                      serve the graph as MCP tools over stdio; reindexes when files change;
+                      --viz also serves the 3D viewer, lighting up what the agent asks about
   %[1]s call [-C dir] [--index-dir D] <tool> ['{"arg": value}']
                       run one MCP tool and print its answer, e.g. call trace '{"name":"Total"}'
-  %[1]s serve [dir]   open the 3D graph viewer on http://127.0.0.1:7777
+  %[1]s serve [--addr 127.0.0.1:7777] [--index-dir D] [dir]
+                      serve the 3D graph viewer on a loopback address
   %[1]s version       print the version
 `
 
@@ -46,8 +48,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "call":
 		return cmdCall(args[1:], stdout, stderr)
 	case "serve":
-		fmt.Fprintf(stderr, "%s %s: not implemented yet (see docs/ROADMAP.md)\n", version.Name, cmd)
-		return 1
+		return cmdServe(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "%s: unknown command %q\n\n", version.Name, cmd)
 		fmt.Fprintf(stderr, usage, version.Name)

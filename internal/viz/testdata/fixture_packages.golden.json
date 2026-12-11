@@ -1,0 +1,76 @@
+{
+ "view": "packages",
+ "title": "example.com/fixture",
+ "nodes": [
+  {
+   "id": "example.com/fixture",
+   "name": "fixture",
+   "kind": "package",
+   "group": "fixture",
+   "size": 8,
+   "file": "."
+  },
+  {
+   "id": "example.com/fixture/cmd/demo",
+   "name": "cmd/demo",
+   "kind": "package",
+   "group": "cmd",
+   "size": 7,
+   "file": "cmd/demo",
+   "main": true
+  },
+  {
+   "id": "example.com/fixture/log",
+   "name": "example.com/fixture/log",
+   "kind": "package",
+   "group": "log",
+   "size": 1,
+   "file": "log"
+  },
+  {
+   "id": "example.com/fixture/shapes",
+   "name": "shapes",
+   "kind": "package",
+   "group": "shapes",
+   "size": 19,
+   "file": "shapes"
+  },
+  {
+   "id": "example.com/fixture/shapes_test",
+   "name": "shapes_test",
+   "kind": "package",
+   "group": "shapes",
+   "size": 2,
+   "file": "shapes",
+   "test": true
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/fixture",
+   "target": "example.com/fixture/shapes",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo",
+   "target": "example.com/fixture/log",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo",
+   "target": "example.com/fixture/shapes",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes_test",
+   "target": "example.com/fixture/shapes",
+   "kind": "imports",
+   "weight": 1,
+   "flags": "test"
+  }
+ ],
+ "omitted": 0
+}

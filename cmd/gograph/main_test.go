@@ -19,7 +19,8 @@ func TestRun(t *testing.T) {
 		{nil, 2, "", "Usage:"},
 		{[]string{"version"}, 0, version.String(), ""},
 		{[]string{"help"}, 0, "Usage:", ""},
-		{[]string{"serve"}, 1, "", "not implemented"},
+		{[]string{"serve", "--addr", "0.0.0.0:7777"}, 2, "", "not a loopback address"},
+		{[]string{"mcp", "--viz", "0.0.0.0:7777"}, 2, "", "--viz: 0.0.0.0:7777 is not a loopback address"},
 		{[]string{"bogus"}, 2, "", `unknown command "bogus"`},
 		{[]string{"index", "a", "b"}, 2, "", "at most one directory"},
 	} {
@@ -89,6 +90,20 @@ func TestCall(t *testing.T) {
 		}
 		if !strings.Contains(out.String(), tc.stdout) || !strings.Contains(errb.String(), tc.stderr) {
 			t.Errorf("run(%v):\nstdout %q\nstderr %q", tc.args, out.String(), errb.String())
+		}
+	}
+}
+
+func TestLoopbackAddr(t *testing.T) {
+	for in, want := range map[string]string{
+		":7777":          "127.0.0.1:7777", // Go alone would listen on every interface
+		"7777":           "127.0.0.1:7777",
+		"localhost:7777": "localhost:7777",
+		"[::1]:7777":     "[::1]:7777",
+		"0.0.0.0:7777":   "0.0.0.0:7777", // left for loopbackOnly to refuse
+	} {
+		if got := loopbackAddr(in); got != want {
+			t.Errorf("loopbackAddr(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

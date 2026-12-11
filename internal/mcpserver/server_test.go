@@ -243,9 +243,7 @@ func TestReindexesWhenFilesChange(t *testing.T) {
 	if out := call(t, cs, "search", map[string]any{"query": "Hexagon"}); !strings.Contains(out, "no matches") {
 		t.Fatalf("Hexagon exists before it was written:\n%s", out)
 	}
-	s.mu.Lock()
-	s.recheck = 0
-	s.mu.Unlock()
+	s.idx.SetRecheck(0)
 
 	src := "package shapes\n\n// Hexagon is added while the server runs.\ntype Hexagon struct{ Side float64 }\n"
 	if err := os.WriteFile(filepath.Join(dir, "shapes", "hexagon.go"), []byte(src), 0o644); err != nil {
@@ -292,9 +290,7 @@ func TestWarnsWhenCodeIsBroken(t *testing.T) {
 	copyTree(t, fixtureDir, dir)
 	s, cs := connect(t, dir)
 	call(t, cs, "overview", nil)
-	s.mu.Lock()
-	s.recheck = 0
-	s.mu.Unlock()
+	s.idx.SetRecheck(0)
 
 	if err := os.WriteFile(filepath.Join(dir, "shapes", "broken.go"), []byte("package shapes\n\nfunc Half( {\n"), 0o644); err != nil {
 		t.Fatal(err)

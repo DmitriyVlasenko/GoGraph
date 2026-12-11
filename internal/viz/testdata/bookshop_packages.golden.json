@@ -1,0 +1,164 @@
+{
+ "view": "packages",
+ "title": "example.com/bookshop",
+ "nodes": [
+  {
+   "id": "example.com/bookshop/catalog",
+   "name": "catalog",
+   "kind": "package",
+   "group": "catalog",
+   "size": 4,
+   "file": "catalog"
+  },
+  {
+   "id": "example.com/bookshop/cmd/bookshop",
+   "name": "cmd/bookshop",
+   "kind": "package",
+   "group": "cmd",
+   "size": 2,
+   "file": "cmd/bookshop",
+   "main": true
+  },
+  {
+   "id": "example.com/bookshop/httpapi",
+   "name": "httpapi",
+   "kind": "package",
+   "group": "httpapi",
+   "size": 5,
+   "file": "httpapi"
+  },
+  {
+   "id": "example.com/bookshop/internal/lru",
+   "name": "internal/lru",
+   "kind": "package",
+   "group": "internal",
+   "size": 4,
+   "file": "internal/lru"
+  },
+  {
+   "id": "example.com/bookshop/orders",
+   "name": "orders",
+   "kind": "package",
+   "group": "orders",
+   "size": 10,
+   "file": "orders"
+  },
+  {
+   "id": "example.com/bookshop/store",
+   "name": "store",
+   "kind": "package",
+   "group": "store",
+   "size": 1,
+   "file": "store"
+  },
+  {
+   "id": "example.com/bookshop/store/cached",
+   "name": "store/cached",
+   "kind": "package",
+   "group": "store",
+   "size": 2,
+   "file": "store/cached"
+  },
+  {
+   "id": "example.com/bookshop/store/memory",
+   "name": "store/memory",
+   "kind": "package",
+   "group": "store",
+   "size": 2,
+   "file": "store/memory"
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/bookshop/cmd/bookshop",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/cmd/bookshop",
+   "target": "example.com/bookshop/httpapi",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/cmd/bookshop",
+   "target": "example.com/bookshop/orders",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/cmd/bookshop",
+   "target": "example.com/bookshop/store/cached",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/cmd/bookshop",
+   "target": "example.com/bookshop/store/memory",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/httpapi",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/httpapi",
+   "target": "example.com/bookshop/orders",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/httpapi",
+   "target": "example.com/bookshop/store",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/orders",
+   "target": "example.com/bookshop/store",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/store",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/store/cached",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/store/cached",
+   "target": "example.com/bookshop/internal/lru",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/store/cached",
+   "target": "example.com/bookshop/store",
+   "kind": "imports",
+   "weight": 1
+  },
+  {
+   "source": "example.com/bookshop/store/memory",
+   "target": "example.com/bookshop/catalog",
+   "kind": "imports",
+   "weight": 1
+  }
+ ],
+ "omitted": 0
+}

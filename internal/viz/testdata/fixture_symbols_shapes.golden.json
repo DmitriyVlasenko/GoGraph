@@ -1,0 +1,894 @@
+{
+ "view": "symbols",
+ "title": "shapes",
+ "nodes": [
+  {
+   "id": "example.com/fixture.Measure",
+   "name": "fixture.Measure",
+   "kind": "type",
+   "group": "fixture",
+   "size": 2,
+   "file": "fixture.go",
+   "line": 18,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture.Measure.Area",
+   "name": "fixture.Measure.Area",
+   "kind": "method",
+   "group": "fixture",
+   "size": 1,
+   "file": "fixture.go",
+   "line": 21,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture.Measure.Perimeter",
+   "name": "fixture.Measure.Perimeter",
+   "kind": "method",
+   "group": "fixture",
+   "size": 1,
+   "file": "fixture.go",
+   "line": 24,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.(*printer).Visit",
+   "name": "cmd/demo.(*printer).Visit",
+   "kind": "method",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/visit.go",
+   "line": 10,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.main",
+   "name": "cmd/demo.main",
+   "kind": "func",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/main.go",
+   "line": 10,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.printer",
+   "name": "cmd/demo.printer",
+   "kind": "struct",
+   "group": "cmd/demo",
+   "size": 2,
+   "file": "cmd/demo/visit.go",
+   "line": 6,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.useGenerics",
+   "name": "cmd/demo.useGenerics",
+   "kind": "func",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/generic.go",
+   "line": 6,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/shapes.(*ErrNegative).Error",
+   "name": "shapes.(*ErrNegative).Error",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/errors.go",
+   "line": 9
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Handle).Close",
+   "name": "shapes.(*Handle).Close",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/closer.go",
+   "line": 18
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Handle).Read",
+   "name": "shapes.(*Handle).Read",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/closer.go",
+   "line": 15
+  },
+  {
+   "id": "example.com/fixture/shapes.(*List).Push",
+   "name": "shapes.(*List).Push",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/list.go",
+   "line": 10
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Registry).Add",
+   "name": "shapes.(*Registry).Add",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 12
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Registry).Areas",
+   "name": "shapes.(*Registry).Areas",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 19
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Square).Area",
+   "name": "shapes.(*Square).Area",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/square.go",
+   "line": 9
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Square).Perimeter",
+   "name": "shapes.(*Square).Perimeter",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/square.go",
+   "line": 12
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Square).Scale",
+   "name": "shapes.(*Square).Scale",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/square.go",
+   "line": 15
+  },
+  {
+   "id": "example.com/fixture/shapes.(*mockVisitor).Visit",
+   "name": "shapes.(*mockVisitor).Visit",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit_test.go",
+   "line": 10,
+   "test": true
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle",
+   "name": "shapes.Circle",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 4,
+   "file": "shapes/circle.go",
+   "line": 9
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.Area",
+   "name": "shapes.Circle.Area",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/circle.go",
+   "line": 14
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.Perimeter",
+   "name": "shapes.Circle.Perimeter",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/circle.go",
+   "line": 17
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.R",
+   "name": "shapes.Circle.R",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/circle.go",
+   "line": 10
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.String",
+   "name": "shapes.Circle.String",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/circle.go",
+   "line": 20
+  },
+  {
+   "id": "example.com/fixture/shapes.Depth",
+   "name": "shapes.Depth",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/depth.go",
+   "line": 5
+  },
+  {
+   "id": "example.com/fixture/shapes.Drain",
+   "name": "shapes.Drain",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/closer.go",
+   "line": 27
+  },
+  {
+   "id": "example.com/fixture/shapes.ErrNegative",
+   "name": "shapes.ErrNegative",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 2,
+   "file": "shapes/errors.go",
+   "line": 5
+  },
+  {
+   "id": "example.com/fixture/shapes.ErrNegative.Dim",
+   "name": "shapes.ErrNegative.Dim",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/errors.go",
+   "line": 6
+  },
+  {
+   "id": "example.com/fixture/shapes.Handle",
+   "name": "shapes.Handle",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 3,
+   "file": "shapes/closer.go",
+   "line": 10
+  },
+  {
+   "id": "example.com/fixture/shapes.Handle.closed",
+   "name": "shapes.Handle.closed",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/closer.go",
+   "line": 11
+  },
+  {
+   "id": "example.com/fixture/shapes.Largest",
+   "name": "shapes.Largest",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/local.go",
+   "line": 5
+  },
+  {
+   "id": "example.com/fixture/shapes.List",
+   "name": "shapes.List",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 3,
+   "file": "shapes/list.go",
+   "line": 5
+  },
+  {
+   "id": "example.com/fixture/shapes.List.Len",
+   "name": "shapes.List.Len",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/list.go",
+   "line": 13
+  },
+  {
+   "id": "example.com/fixture/shapes.List.items",
+   "name": "shapes.List.items",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/list.go",
+   "line": 6
+  },
+  {
+   "id": "example.com/fixture/shapes.Map",
+   "name": "shapes.Map",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 37
+  },
+  {
+   "id": "example.com/fixture/shapes.Named",
+   "name": "shapes.Named",
+   "kind": "interface",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/shape.go",
+   "line": 15
+  },
+  {
+   "id": "example.com/fixture/shapes.Registry",
+   "name": "shapes.Registry",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 4,
+   "file": "shapes/registry.go",
+   "line": 6
+  },
+  {
+   "id": "example.com/fixture/shapes.Registry.Mutex",
+   "name": "shapes.Registry.Mutex",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 7
+  },
+  {
+   "id": "example.com/fixture/shapes.Registry.items",
+   "name": "shapes.Registry.items",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 8
+  },
+  {
+   "id": "example.com/fixture/shapes.Shape",
+   "name": "shapes.Shape",
+   "kind": "interface",
+   "group": "shapes",
+   "size": 2,
+   "file": "shapes/shape.go",
+   "line": 9
+  },
+  {
+   "id": "example.com/fixture/shapes.Shape.Area",
+   "name": "shapes.Shape.Area",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/shape.go",
+   "line": 10
+  },
+  {
+   "id": "example.com/fixture/shapes.Shape.Perimeter",
+   "name": "shapes.Shape.Perimeter",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/shape.go",
+   "line": 11
+  },
+  {
+   "id": "example.com/fixture/shapes.Square",
+   "name": "shapes.Square",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 4,
+   "file": "shapes/square.go",
+   "line": 4
+  },
+  {
+   "id": "example.com/fixture/shapes.Square.Side",
+   "name": "shapes.Square.Side",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/square.go",
+   "line": 5
+  },
+  {
+   "id": "example.com/fixture/shapes.TestTotal",
+   "name": "shapes.TestTotal",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/shape_test.go",
+   "line": 5,
+   "test": true
+  },
+  {
+   "id": "example.com/fixture/shapes.TestWalk",
+   "name": "shapes.TestWalk",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit_test.go",
+   "line": 15,
+   "test": true
+  },
+  {
+   "id": "example.com/fixture/shapes.Total",
+   "name": "shapes.Total",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/shape.go",
+   "line": 21
+  },
+  {
+   "id": "example.com/fixture/shapes.Visitor",
+   "name": "shapes.Visitor",
+   "kind": "interface",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit.go",
+   "line": 6
+  },
+  {
+   "id": "example.com/fixture/shapes.Visitor.Visit",
+   "name": "shapes.Visitor.Visit",
+   "kind": "method",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit.go",
+   "line": 7
+  },
+  {
+   "id": "example.com/fixture/shapes.Walk",
+   "name": "shapes.Walk",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit.go",
+   "line": 11
+  },
+  {
+   "id": "example.com/fixture/shapes.mockVisitor",
+   "name": "shapes.mockVisitor",
+   "kind": "struct",
+   "group": "shapes",
+   "size": 2,
+   "file": "shapes/visit_test.go",
+   "line": 6,
+   "test": true
+  },
+  {
+   "id": "example.com/fixture/shapes.mockVisitor.seen",
+   "name": "shapes.mockVisitor.seen",
+   "kind": "field",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/visit_test.go",
+   "line": 7,
+   "test": true
+  },
+  {
+   "id": "example.com/fixture/shapes.worker",
+   "name": "shapes.worker",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/registry.go",
+   "line": 34
+  },
+  {
+   "id": "example.com/fixture/shapes_test.ExampleTotal",
+   "name": "shapes_test.ExampleTotal",
+   "kind": "func",
+   "group": "shapes_test",
+   "size": 1,
+   "file": "shapes/example_test.go",
+   "line": 16,
+   "test": true,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/shapes_test.stamp",
+   "name": "shapes_test.stamp",
+   "kind": "struct",
+   "group": "shapes_test",
+   "size": 2,
+   "file": "shapes/example_test.go",
+   "line": 11,
+   "test": true,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/shapes_test.stamp.Area",
+   "name": "shapes_test.stamp.Area",
+   "kind": "method",
+   "group": "shapes_test",
+   "size": 1,
+   "file": "shapes/example_test.go",
+   "line": 13,
+   "test": true,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/shapes_test.stamp.Perimeter",
+   "name": "shapes_test.stamp.Perimeter",
+   "kind": "method",
+   "group": "shapes_test",
+   "size": 1,
+   "file": "shapes/example_test.go",
+   "line": 14,
+   "test": true,
+   "outer": true
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/fixture.Measure",
+   "target": "example.com/fixture/shapes.Shape",
+   "kind": "implements",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.(*Registry).Add",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.(*Registry).Areas",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.(*Square).Scale",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.Map",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.Total",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.printer",
+   "target": "example.com/fixture/shapes.Visitor",
+   "kind": "implements",
+   "weight": 1,
+   "flags": "ptr"
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.useGenerics",
+   "target": "example.com/fixture/shapes.(*List).Push",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.useGenerics",
+   "target": "example.com/fixture/shapes.List.Len",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.useGenerics",
+   "target": "example.com/fixture/shapes.Map",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.(*Registry).Areas",
+   "target": "example.com/fixture/shapes.worker",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "go"
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Circle.Perimeter",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Circle.R",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Circle.String",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Named",
+   "kind": "implements",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Circle",
+   "target": "example.com/fixture/shapes.Shape",
+   "kind": "implements",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Depth",
+   "target": "example.com/fixture/shapes.Depth",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.ErrNegative",
+   "target": "example.com/fixture/shapes.(*ErrNegative).Error",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.ErrNegative",
+   "target": "example.com/fixture/shapes.ErrNegative.Dim",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Handle",
+   "target": "example.com/fixture/shapes.(*Handle).Close",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Handle",
+   "target": "example.com/fixture/shapes.(*Handle).Read",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Handle",
+   "target": "example.com/fixture/shapes.Handle.closed",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Largest",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.List",
+   "target": "example.com/fixture/shapes.(*List).Push",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.List",
+   "target": "example.com/fixture/shapes.List.Len",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.List",
+   "target": "example.com/fixture/shapes.List.items",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Named",
+   "target": "example.com/fixture/shapes.Shape",
+   "kind": "embeds",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Registry",
+   "target": "example.com/fixture/shapes.(*Registry).Add",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Registry",
+   "target": "example.com/fixture/shapes.(*Registry).Areas",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Registry",
+   "target": "example.com/fixture/shapes.Registry.Mutex",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Registry",
+   "target": "example.com/fixture/shapes.Registry.items",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape",
+   "target": "example.com/fixture/shapes.Shape.Perimeter",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Area",
+   "target": "example.com/fixture.Measure.Area",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Area",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Area",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Area",
+   "target": "example.com/fixture/shapes_test.stamp.Area",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Perimeter",
+   "target": "example.com/fixture.Measure.Perimeter",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Perimeter",
+   "target": "example.com/fixture/shapes.(*Square).Perimeter",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Perimeter",
+   "target": "example.com/fixture/shapes.Circle.Perimeter",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Shape.Perimeter",
+   "target": "example.com/fixture/shapes_test.stamp.Perimeter",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Square",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Square",
+   "target": "example.com/fixture/shapes.(*Square).Perimeter",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Square",
+   "target": "example.com/fixture/shapes.(*Square).Scale",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Square",
+   "target": "example.com/fixture/shapes.Shape",
+   "kind": "implements",
+   "weight": 2,
+   "flags": "ptr"
+  },
+  {
+   "source": "example.com/fixture/shapes.Square",
+   "target": "example.com/fixture/shapes.Square.Side",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.TestTotal",
+   "target": "example.com/fixture/shapes.Total",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.TestWalk",
+   "target": "example.com/fixture/shapes.Walk",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Total",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Visitor",
+   "target": "example.com/fixture/shapes.Visitor.Visit",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Visitor.Visit",
+   "target": "example.com/fixture/cmd/demo.(*printer).Visit",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Visitor.Visit",
+   "target": "example.com/fixture/shapes.(*mockVisitor).Visit",
+   "kind": "dispatch",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Walk",
+   "target": "example.com/fixture/shapes.Visitor.Visit",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.mockVisitor",
+   "target": "example.com/fixture/shapes.(*mockVisitor).Visit",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.mockVisitor",
+   "target": "example.com/fixture/shapes.Visitor",
+   "kind": "implements",
+   "weight": 2,
+   "flags": "ptr"
+  },
+  {
+   "source": "example.com/fixture/shapes.mockVisitor",
+   "target": "example.com/fixture/shapes.mockVisitor.seen",
+   "kind": "contains",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.worker",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes_test.ExampleTotal",
+   "target": "example.com/fixture/shapes.Total",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes_test.stamp",
+   "target": "example.com/fixture/shapes.Shape",
+   "kind": "implements",
+   "weight": 1
+  }
+ ],
+ "omitted": 0
+}

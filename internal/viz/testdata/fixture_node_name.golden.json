@@ -1,0 +1,38 @@
+{
+ "node": {
+  "id": "example.com/fixture/shapes.Total",
+  "name": "shapes.Total",
+  "kind": "func",
+  "group": "shapes",
+  "file": "shapes/shape.go",
+  "line": 21
+ },
+ "text": "func shapes.Total(shapes []Shape) float64  shapes/shape.go:21-27\n  Total sums areas through the interface: a dynamic call site.\nused: 3 callers, 1 callees, 0 other refs\nsource shapes/shape.go:21-27\n21 func Total(shapes []Shape) float64 {\n22 \tvar sum float64\n23 \tfor _, s := range shapes {\n24 \t\tsum += s.Area()\n25 \t}\n26 \treturn sum\n27 }\n",
+ "related": [
+  {
+   "id": "example.com/fixture/cmd/demo.main",
+   "name": "cmd/demo.main",
+   "kind": "func",
+   "rel": "caller"
+  },
+  {
+   "id": "example.com/fixture/shapes.TestTotal",
+   "name": "shapes.TestTotal",
+   "kind": "func",
+   "rel": "caller"
+  },
+  {
+   "id": "example.com/fixture/shapes_test.ExampleTotal",
+   "name": "shapes_test.ExampleTotal",
+   "kind": "func",
+   "rel": "caller"
+  },
+  {
+   "id": "example.com/fixture/shapes.Shape.Area",
+   "name": "shapes.Shape.Area",
+   "kind": "method",
+   "rel": "callee"
+  }
+ ],
+ "pkg": "shapes"
+}

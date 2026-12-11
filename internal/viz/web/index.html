@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gograph</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<header id="bar">
+  <div class="brand">go<span>graph</span></div>
+  <nav id="crumbs"></nav>
+  <div id="searchbox">
+    <input id="search" type="search" placeholder="Search symbols or packages  ( / )" autocomplete="off" spellcheck="false">
+    <ul id="results" hidden></ul>
+  </div>
+  <button id="refresh" title="Reload this view (the server reindexes changed files)">&#x21bb;</button>
+</header>
+
+<aside id="panel" hidden>
+  <button id="close" title="Close (Esc)">&times;</button>
+  <div id="panel-head"></div>
+  <pre id="card"></pre>
+  <div id="related"></div>
+</aside>
+
+<aside id="lens" hidden>
+  <div id="lens-head">
+    <span id="lens-dot"></span>agent lens<span id="lens-state"></span>
+    <label title="Fly to what the agent asks about (pauses while you move the camera)"><input id="follow" type="checkbox"> follow</label>
+  </div>
+  <ol id="feed"></ol>
+  <div id="lens-total"></div>
+</aside>
+
+<footer id="legend"></footer>
+<div id="status"></div>
+<div id="help">drag: orbit &middot; right-drag: pan &middot; wheel: zoom &middot; click: details &middot; double-click: open &middot; Esc: back</div>
+<div id="fatal" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
