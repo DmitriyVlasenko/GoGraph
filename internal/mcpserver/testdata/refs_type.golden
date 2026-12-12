@@ -1,4 +1,6 @@
-refs to shapes.Square: 2 in 2 files
+refs to shapes.Square: 3 in 3 files
+cmd/demo/hooks.go
+  16 cmd/demo.init.0: var s shapes.Shape = &shapes.Square{Side: 1}
 cmd/demo/main.go
   13 cmd/demo.main: sq := &shapes.Square{Side: 2}
 shapes/shape_test.go

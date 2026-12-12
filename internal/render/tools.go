@@ -26,8 +26,9 @@ const (
 
 // Output conventions: ASCII only, two-space indentation, one fact per line,
 // display names (never absolute paths). Markers in brackets follow a fact:
-// [iface] possible dispatch through an interface, [go]/[defer] call site in
-// such a statement, [dyn] resolved dynamic call, [test] test code,
+// [iface] possible dispatch through an interface (a site VTA did not
+// resolve), [go]/[defer] call site in such a statement, [dyn] call through an
+// interface or func value resolved by VTA, [test] test code,
 // [ext] outside the module, [ref] a func used as a value (registered or
 // passed, so called from elsewhere).
 
@@ -125,11 +126,21 @@ func Symbol(e *query.Engine, c query.Card) string {
 	}
 	switch n.Kind {
 	case graph.KindFunc, graph.KindMethod:
-		via := ""
-		if c.IfaceCallers > 0 {
-			via = fmt.Sprintf(" (+%d via interface [iface])", c.IfaceCallers)
+		var via []string
+		if c.DynCallers > 0 {
+			via = append(via, fmt.Sprintf("+%d dynamic [dyn]", c.DynCallers))
 		}
-		w.Line("used: %d callers%s, %d callees, %d other refs", c.Callers, via, c.Callees, c.Refs)
+		if c.IfaceCallers > 0 {
+			via = append(via, fmt.Sprintf("+%d via interface [iface]", c.IfaceCallers))
+		}
+		callers, callees := "", ""
+		if len(via) > 0 {
+			callers = " (" + strings.Join(via, ", ") + ")"
+		}
+		if c.DynCallees > 0 {
+			callees = fmt.Sprintf(" (+%d dynamic [dyn])", c.DynCallees)
+		}
+		w.Line("used: %d callers%s, %d callees%s, %d other refs", c.Callers, callers, c.Callees, callees, c.Refs)
 	case graph.KindPackage, graph.KindFile:
 	default:
 		w.Line("used: %d refs from %s", c.Refs, plural(c.RefPkgs, "pkg"))
@@ -245,7 +256,11 @@ func Implements(e *query.Engine, r query.Impls) string {
 // Refs renders one page of uses, grouped by file.
 func Refs(e *query.Engine, id graph.NodeID, r query.Refs, offset int) string {
 	w := NewWriter(BudgetRefs)
-	w.Line("refs to %s: %d in %s", e.Name(id), r.Total, plural(r.Files, "file"))
+	dyn := ""
+	if r.Dyn > 0 {
+		dyn = fmt.Sprintf("; +%d [dyn] calls not listed (see trace)", r.Dyn)
+	}
+	w.Line("refs to %s: %d in %s%s", e.Name(id), r.Total, plural(r.Files, "file"), dyn)
 	file := "\x00"
 	shown := 0
 	for _, ref := range r.Items {
@@ -469,16 +484,18 @@ func Impact(e *query.Engine, r query.Impact) string {
 			return
 		}
 		ids := make([]graph.NodeID, len(hs))
-		iface := map[graph.NodeID]bool{}
+		mark := map[graph.NodeID]string{}
 		for i, h := range hs {
 			ids[i] = h.ID
-			iface[h.ID] = h.Iface
+			switch {
+			case h.Iface:
+				mark[h.ID] = " [iface]"
+			case h.Dyn:
+				mark[h.ID] = " [dyn]"
+			}
 		}
 		w.Line("%s (%d): %s", label, len(hs), joinCap(e, ids, 30, func(id graph.NodeID) string {
-			if iface[id] {
-				return e.Name(id) + " [iface]"
-			}
-			return e.Name(id)
+			return e.Name(id) + mark[id]
 		}))
 	}
 	hits("direct", r.Direct)

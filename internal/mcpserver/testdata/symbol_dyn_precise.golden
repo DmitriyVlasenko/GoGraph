@@ -1,0 +1,3 @@
+method cmd/demo.(*printer).Visit(s shapes.Shape) error  cmd/demo/visit.go:10-13
+implements method of: shapes.Visitor.Visit
+used: 0 callers, 0 callees, 0 other refs

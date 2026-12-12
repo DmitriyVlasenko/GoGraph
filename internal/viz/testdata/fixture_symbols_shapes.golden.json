@@ -43,6 +43,26 @@
    "outer": true
   },
   {
+   "id": "example.com/fixture/cmd/demo.circleAreas",
+   "name": "cmd/demo.circleAreas",
+   "kind": "var",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/hooks.go",
+   "line": 13,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.init.0",
+   "name": "cmd/demo.init.0",
+   "kind": "func",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/hooks.go",
+   "line": 15,
+   "outer": true
+  },
+  {
    "id": "example.com/fixture/cmd/demo.main",
    "name": "cmd/demo.main",
    "kind": "func",
@@ -60,6 +80,16 @@
    "size": 2,
    "file": "cmd/demo/visit.go",
    "line": 6,
+   "outer": true
+  },
+  {
+   "id": "example.com/fixture/cmd/demo.unitArea",
+   "name": "cmd/demo.unitArea",
+   "kind": "var",
+   "group": "cmd/demo",
+   "size": 1,
+   "file": "cmd/demo/hooks.go",
+   "line": 10,
    "outer": true
   },
   {
@@ -389,6 +419,15 @@
    "line": 5
   },
   {
+   "id": "example.com/fixture/shapes.SumAreas",
+   "name": "shapes.SumAreas",
+   "kind": "func",
+   "group": "shapes",
+   "size": 1,
+   "file": "shapes/sum.go",
+   "line": 6
+  },
+  {
    "id": "example.com/fixture/shapes.TestTotal",
    "name": "shapes.TestTotal",
    "kind": "func",
@@ -526,6 +565,25 @@
    "weight": 1
   },
   {
+   "source": "example.com/fixture/cmd/demo.circleAreas",
+   "target": "example.com/fixture/shapes.SumAreas",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.init.0",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.init.0",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 1
+  },
+  {
    "source": "example.com/fixture/cmd/demo.main",
    "target": "example.com/fixture/shapes.(*Registry).Add",
    "kind": "calls",
@@ -539,9 +597,23 @@
   },
   {
    "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
    "target": "example.com/fixture/shapes.(*Square).Scale",
    "kind": "calls",
    "weight": 1
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.main",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
   },
   {
    "source": "example.com/fixture/cmd/demo.main",
@@ -567,6 +639,19 @@
    "kind": "implements",
    "weight": 1,
    "flags": "ptr"
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.unitArea",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/cmd/demo.unitArea",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 1
   },
   {
    "source": "example.com/fixture/cmd/demo.useGenerics",
@@ -667,9 +752,37 @@
   },
   {
    "source": "example.com/fixture/shapes.Largest",
+   "target": "example.com/fixture.Measure.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Largest",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Largest",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Largest",
    "target": "example.com/fixture/shapes.Shape.Area",
    "kind": "calls",
    "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Largest",
+   "target": "example.com/fixture/shapes_test.stamp.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
   },
   {
    "source": "example.com/fixture/shapes.List",
@@ -811,6 +924,19 @@
    "weight": 1
   },
   {
+   "source": "example.com/fixture/shapes.SumAreas",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.SumAreas",
+   "target": "example.com/fixture/shapes.Shape.Area",
+   "kind": "calls",
+   "weight": 2
+  },
+  {
    "source": "example.com/fixture/shapes.TestTotal",
    "target": "example.com/fixture/shapes.Total",
    "kind": "calls",
@@ -824,9 +950,37 @@
   },
   {
    "source": "example.com/fixture/shapes.Total",
+   "target": "example.com/fixture.Measure.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Total",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Total",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.Total",
    "target": "example.com/fixture/shapes.Shape.Area",
    "kind": "calls",
    "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.Total",
+   "target": "example.com/fixture/shapes_test.stamp.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
   },
   {
    "source": "example.com/fixture/shapes.Visitor",
@@ -845,6 +999,13 @@
    "target": "example.com/fixture/shapes.(*mockVisitor).Visit",
    "kind": "dispatch",
    "weight": 1
+  },
+  {
+   "source": "example.com/fixture/shapes.Walk",
+   "target": "example.com/fixture/shapes.(*mockVisitor).Visit",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
   },
   {
    "source": "example.com/fixture/shapes.Walk",
@@ -873,9 +1034,37 @@
   },
   {
    "source": "example.com/fixture/shapes.worker",
+   "target": "example.com/fixture.Measure.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.worker",
+   "target": "example.com/fixture/shapes.(*Square).Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.worker",
+   "target": "example.com/fixture/shapes.Circle.Area",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.worker",
    "target": "example.com/fixture/shapes.Shape.Area",
    "kind": "calls",
    "weight": 2
+  },
+  {
+   "source": "example.com/fixture/shapes.worker",
+   "target": "example.com/fixture/shapes_test.stamp.Area",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
   },
   {
    "source": "example.com/fixture/shapes_test.ExampleTotal",

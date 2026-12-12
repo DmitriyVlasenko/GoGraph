@@ -190,8 +190,19 @@ func (s *Server) handleNode(w http.ResponseWriter, r *http.Request) {
 				mark = "iface"
 			case k.Ref:
 				mark = "ref"
+			case k.Flags&graph.FlagDynamic != 0:
+				mark = "dyn"
 			}
 			add(k.ID, rel, mark)
+			if k.Resolved != nil { // what the interface call resolved to
+				for _, d := range e.Dispatch(k) {
+					m := "dyn"
+					if d.Iface {
+						m = "iface"
+					}
+					add(d.ID, rel, m)
+				}
+			}
 		}
 	}
 	impl := e.Implements(id)

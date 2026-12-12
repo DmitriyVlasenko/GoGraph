@@ -40,15 +40,18 @@ func cmdIndex(args []string, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stdout, "indexed %s in %.2fs\n", rep.Module, time.Since(start).Seconds())
 	fmt.Fprintf(stdout, "  %d packages · %d files · %d symbols · %d external\n",
 		rep.Packages, s.ByKind[graph.KindFile], s.Symbols, external(g))
-	fmt.Fprintf(stdout, "  edges %d: %s\n", s.Edges, edgeBreakdown(s))
-	fmt.Fprintf(stdout, "  load %.2fs · extract %.2fs · implements %.2fs · save %.2fs · %d MB from the OS\n",
-		rep.Load.Seconds(), rep.Extract.Seconds(), rep.Implements.Seconds(), idx.Saved.Seconds(), mem.Sys>>20)
+	fmt.Fprintf(stdout, "  edges %d: %s (%d dynamic)\n", s.Edges, edgeBreakdown(s), rep.Dynamic.Edges)
+	fmt.Fprintf(stdout, "  load %.2fs · extract %.2fs · implements %.2fs · dynamic %.2fs · save %.2fs · %d MB from the OS\n",
+		rep.Load.Seconds(), rep.Extract.Seconds(), rep.Implements.Seconds(), rep.DynamicTime.Seconds(), idx.Saved.Seconds(), mem.Sys>>20)
 	fmt.Fprintf(stdout, "  saved to %s\n", idx.Dir)
 	if rep.ErrorCount > 0 {
 		fmt.Fprintf(stderr, "warning: %d load/type errors; the graph covers what type-checked. First:\n", rep.ErrorCount)
 		for _, e := range rep.Errors[:min(3, len(rep.Errors))] {
 			fmt.Fprintf(stderr, "  %s\n", e)
 		}
+	}
+	if rep.Dynamic.Err != "" {
+		fmt.Fprintf(stderr, "warning: %s; calls through interfaces fall back to [iface]\n", rep.Dynamic.Err)
 	}
 	if rep.Unresolved > 0 {
 		fmt.Fprintf(stderr, "warning: %d uses of module symbols could not be resolved, e.g. %s\n",

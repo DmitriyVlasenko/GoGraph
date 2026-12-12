@@ -1,6 +1,6 @@
 func shapes.Total(shapes []Shape) float64  shapes/shape.go:21-27
   Total sums areas through the interface: a dynamic call site.
-used: 3 callers, 1 callees, 0 other refs
+used: 3 callers, 1 callees (+4 dynamic [dyn]), 0 other refs
 source shapes/shape.go:21-27
 21 func Total(shapes []Shape) float64 {
 22 	var sum float64

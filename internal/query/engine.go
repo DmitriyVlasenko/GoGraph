@@ -20,7 +20,8 @@ type Engine struct {
 	norm       []string          // node ID → normalized display name, see normalize
 	pkgDisplay map[string]string // package import path → display path
 	byDisplay  map[string]graph.NodeID
-	parent     []graph.NodeID // node ID → container (contains in-edge), 0 if none
+	parent     []graph.NodeID   // node ID → container (contains in-edge), 0 if none
+	resolved   map[siteKey]bool // call sites with [dyn] edges, see Resolved
 	src        *sourceCache
 }
 
@@ -34,6 +35,7 @@ func New(g *graph.Graph, root string) *Engine {
 		pkgDisplay: displayPackages(g),
 		byDisplay:  make(map[string]graph.NodeID, len(g.Nodes)),
 		parent:     make([]graph.NodeID, len(g.Nodes)),
+		resolved:   map[siteKey]bool{},
 		src:        newSourceCache(root),
 	}
 	for i := 1; i < len(g.Nodes); i++ {
@@ -44,8 +46,11 @@ func New(g *graph.Graph, root string) *Engine {
 		e.byDisplay[d] = graph.NodeID(i)
 	}
 	for _, ed := range g.Edges {
-		if ed.Kind == graph.EdgeContains {
+		switch {
+		case ed.Kind == graph.EdgeContains:
 			e.parent[ed.To] = ed.From
+		case ed.Kind == graph.EdgeCalls && ed.Has(graph.FlagDynamic):
+			e.resolved[siteKey{ed.From, ed.Line, g.Nodes[ed.To].Name}] = true
 		}
 	}
 	return e

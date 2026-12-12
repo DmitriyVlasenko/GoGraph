@@ -2,4 +2,4 @@ interface shapes.Shape  shapes/shape.go:9-12
   Shape is satisfied implicitly by Circle (value receivers) and *Square (pointer receivers).
 methods: Area() float64, Perimeter() float64
 implemented by: fixture.Measure, shapes.Circle, *shapes.Square, shapes_test.stamp
-used: 18 refs from 4 pkgs
+used: 21 refs from 4 pkgs

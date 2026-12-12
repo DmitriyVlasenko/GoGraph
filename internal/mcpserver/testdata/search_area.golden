@@ -1,7 +1,10 @@
-search "area": 6 matches
+search "area": 9 matches
 method shapes.Shape.Area  shapes/shape.go:10  () float64
 method shapes.Circle.Area  shapes/circle.go:14  () float64
 method fixture.Measure.Area  fixture.go:21  () float64
 method shapes.(*Square).Area  shapes/square.go:9  () float64
 method shapes_test.stamp.Area  shapes/example_test.go:13  () float64 [test]
 method shapes.(*Registry).Areas  shapes/registry.go:19  () []float64
+func shapes.SumAreas  shapes/sum.go:6  [S Shape](xs []S) float64
+var cmd/demo.unitArea  cmd/demo/hooks.go:10  float64
+var cmd/demo.circleAreas  cmd/demo/hooks.go:13  float64

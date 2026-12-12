@@ -23,7 +23,10 @@ import (
 // Format is the snapshot format version. Bump it whenever graph.Node,
 // graph.Edge or their meaning changes; Load rejects other versions so that a
 // stale binary never misreads an index.
-const Format = 1
+//
+// Format 2 (M1.5): calls edges with FlagDynamic, resolved by VTA. A format-1
+// snapshot would load fine but answer with [iface] guesses only.
+const Format = 2
 
 const (
 	graphFile = "graph.gob"

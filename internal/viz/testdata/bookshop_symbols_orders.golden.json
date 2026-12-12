@@ -23,6 +23,16 @@
    "outer": true
   },
   {
+   "id": "example.com/bookshop/cmd/bookshop.sendMail",
+   "name": "cmd/bookshop.sendMail",
+   "kind": "func",
+   "group": "cmd/bookshop",
+   "size": 1,
+   "file": "cmd/bookshop/main.go",
+   "line": 25,
+   "outer": true
+  },
+  {
    "id": "example.com/bookshop/httpapi.(*Server).handlePlaceOrder",
    "name": "httpapi.(*Server).handlePlaceOrder",
    "kind": "method",
@@ -358,6 +368,26 @@
    "file": "store/store.go",
    "line": 13,
    "outer": true
+  },
+  {
+   "id": "example.com/bookshop/store/cached.(*Cached).Get",
+   "name": "store/cached.(*Cached).Get",
+   "kind": "method",
+   "group": "store/cached",
+   "size": 1,
+   "file": "store/cached/cached.go",
+   "line": 24,
+   "outer": true
+  },
+  {
+   "id": "example.com/bookshop/store/cached.(*Cached).Save",
+   "name": "store/cached.(*Cached).Save",
+   "kind": "method",
+   "group": "store/cached",
+   "size": 1,
+   "file": "store/cached/cached.go",
+   "line": 37,
+   "outer": true
   }
  ],
  "links": [
@@ -374,6 +404,13 @@
    "weight": 1
   },
   {
+   "source": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+   "target": "example.com/bookshop/cmd/bookshop.sendMail",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
    "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
    "target": "example.com/bookshop/catalog.Book.Price",
    "kind": "calls",
@@ -388,6 +425,20 @@
   },
   {
    "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/orders.(*fakeRepo).Get",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/orders.(*fakeRepo).Save",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
    "target": "example.com/bookshop/store.Repository.Get",
    "kind": "calls",
    "weight": 1
@@ -399,10 +450,38 @@
    "weight": 1
   },
   {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/store/cached.(*Cached).Get",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).PlaceOrder",
+   "target": "example.com/bookshop/store/cached.(*Cached).Save",
+   "kind": "calls",
+   "weight": 1,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "target": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
    "source": "example.com/bookshop/orders.(*Service).notifyAsync",
    "target": "example.com/bookshop/orders.Notifier.Notify",
    "kind": "calls",
    "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.(*Service).notifyAsync",
+   "target": "example.com/bookshop/orders.recordNotifier.Notify",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
   },
   {
    "source": "example.com/bookshop/orders.EmailNotifier",
@@ -452,6 +531,20 @@
    "target": "example.com/bookshop/orders.Notifier",
    "kind": "implements",
    "weight": 2
+  },
+  {
+   "source": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "target": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
+  },
+  {
+   "source": "example.com/bookshop/orders.MultiNotifier.Notify",
+   "target": "example.com/bookshop/orders.LogNotifier.Notify",
+   "kind": "calls",
+   "weight": 2,
+   "flags": "dyn"
   },
   {
    "source": "example.com/bookshop/orders.MultiNotifier.Notify",

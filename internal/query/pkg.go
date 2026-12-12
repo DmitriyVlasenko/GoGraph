@@ -82,7 +82,7 @@ type Overview struct {
 	Files    int
 	Symbols  int
 	Edges    int
-	Hubs     []Hub          // most-called non-test symbols
+	Hubs     []Hub          // most-called non-test symbols, by distinct static callers
 	Entries  []graph.NodeID // main funcs
 	Ifaces   []Hub          // module interfaces with the most implementations
 }
@@ -93,7 +93,9 @@ func (e *Engine) Overview() Overview {
 	o.Edges = len(e.G.Edges)
 	callers := map[graph.NodeID]map[graph.NodeID]bool{}
 	for _, ed := range e.G.Edges {
-		if ed.Kind != graph.EdgeCalls || e.Node(ed.From).Test {
+		// [dyn] fan-in is left out: it would rank the implementations of one
+		// busy interface method (every (*ssa.X).Type) above the method itself.
+		if ed.Kind != graph.EdgeCalls || ed.Has(graph.FlagDynamic) || e.Node(ed.From).Test {
 			continue
 		}
 		if callers[ed.To] == nil {

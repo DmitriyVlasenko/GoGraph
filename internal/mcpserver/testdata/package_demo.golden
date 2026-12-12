@@ -1,4 +1,4 @@
-package cmd/demo  dir cmd/demo  5 files
+package cmd/demo  dir cmd/demo  6 files
   Command demo exercises package shapes so the fixture has cross-package edges.
 imports: example.com/fixture/log shapes fmt log
-unexported (7): logBoth main pick printer smaller smallest useGenerics
+unexported (11): circleAreas init logBoth main pick printer smaller smallest unitArea useGenerics visitors

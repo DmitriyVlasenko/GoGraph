@@ -15,7 +15,7 @@
    "name": "cmd/demo",
    "kind": "package",
    "group": "cmd",
-   "size": 7,
+   "size": 11,
    "file": "cmd/demo",
    "main": true
   },
@@ -32,7 +32,7 @@
    "name": "shapes",
    "kind": "package",
    "group": "shapes",
-   "size": 19,
+   "size": 20,
    "file": "shapes"
   },
   {

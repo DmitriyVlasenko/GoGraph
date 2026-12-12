@@ -18,7 +18,7 @@ search: find declarations. symbol: signature, doc, members, usage counts; source
 trace: call tree (direction in = callers, out = callees). implements: interface <-> types (grep cannot answer this in Go).
 refs: every use with its line. package: a package's API. impact: what a change affects. overview: module map.
 Names are Go-style and module-relative, e.g. shapes.Total, shapes.(*Square).Area; partial names like Square.Area work.
-[iface] marks a possible call through an interface; [ref] a func passed or registered as a value. Lists are paged: follow "... N more (offset=K)" only if needed.`
+[dyn] marks a call through an interface or func value, resolved by data-flow analysis; [iface] a possible one it could not resolve; [ref] a func passed or registered as a value. Lists are paged: follow "... N more (offset=K)" only if needed.`
 
 // Server serves one module's graph over MCP.
 type Server struct {

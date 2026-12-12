@@ -1,5 +1,5 @@
 impact of shapes.(*Square).Area (depth 3)
-direct (4): cmd/demo.main [iface], shapes.Largest [iface], shapes.Total [iface], shapes.worker [iface]
-transitive (1): shapes.(*Registry).Areas [iface]
+direct (5): cmd/demo.init.0 [dyn], cmd/demo.main [dyn], shapes.Largest [dyn], shapes.Total [dyn], shapes.worker [dyn]
+transitive (1): shapes.(*Registry).Areas [dyn]
 packages: cmd/demo, shapes
 tests to run (2): shapes.TestTotal, shapes_test.ExampleTotal

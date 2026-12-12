@@ -16,9 +16,11 @@ type Card struct {
 	Implements    []Link // interfaces the type satisfies
 	ImplementedBy []Link // types satisfying the interface
 	InterfaceOf   []graph.NodeID
-	Callers       int // distinct direct callers
-	IfaceCallers  int // distinct other callers of the interface methods it implements
-	Callees       int // distinct callees
+	Callers       int // distinct static callers
+	DynCallers    int // distinct other callers through [dyn] edges only
+	IfaceCallers  int // distinct other callers of the interface methods it implements, at sites VTA left unresolved
+	Callees       int // distinct static callees
+	DynCallees    int // distinct other callees through [dyn] edges only
 	Refs          int // non-call uses
 	RefPkgs       int // packages the uses come from
 	Source        []string
@@ -62,12 +64,20 @@ func (e *Engine) Symbol(id graph.NodeID, source bool) Card {
 
 	callers := map[graph.NodeID]bool{}
 	for ed := range e.G.In(id, graph.EdgeCalls) {
-		callers[ed.From] = true
+		if !ed.Has(graph.FlagDynamic) {
+			callers[ed.From] = true
+		}
 	}
 	c.Callers = len(callers)
+	for ed := range e.G.In(id, graph.EdgeCalls) {
+		if ed.Has(graph.FlagDynamic) && !callers[ed.From] {
+			callers[ed.From] = true
+			c.DynCallers++
+		}
+	}
 	for _, im := range c.InterfaceOf {
 		for ed := range e.G.In(im, graph.EdgeCalls) {
-			if !callers[ed.From] {
+			if !callers[ed.From] && !e.Resolved(ed) {
 				callers[ed.From] = true
 				c.IfaceCallers++
 			}
@@ -75,9 +85,17 @@ func (e *Engine) Symbol(id graph.NodeID, source bool) Card {
 	}
 	callees := map[graph.NodeID]bool{}
 	for ed := range e.G.Out(id, graph.EdgeCalls) {
-		callees[ed.To] = true
+		if !ed.Has(graph.FlagDynamic) {
+			callees[ed.To] = true
+		}
 	}
 	c.Callees = len(callees)
+	for ed := range e.G.Out(id, graph.EdgeCalls) {
+		if ed.Has(graph.FlagDynamic) && !callees[ed.To] {
+			callees[ed.To] = true
+			c.DynCallees++
+		}
+	}
 	pkgs := map[string]bool{}
 	for ed := range e.G.In(id, graph.EdgeReferences) {
 		c.Refs++

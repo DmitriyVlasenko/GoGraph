@@ -1,9 +1,9 @@
-refs to shapes.Shape: 18 in 11 files
+refs to shapes.Shape: 21 in 13 files
 (package-level declarations)
   27 fixture
+cmd/demo/hooks.go
+  10 cmd/demo.unitArea: var unitArea = shapes.Shape(shapes.Circle{R: 1}).Area()
+  16 cmd/demo.init.0: var s shapes.Shape = &shapes.Square{Side: 1}
 cmd/demo/main.go
   16 cmd/demo.main: fmt.Println(shapes.Total([]shapes.Shape{shapes.Circle{R: 2}, sq}))
-  17 cmd/demo.main: labels := shapes.Map([]shapes.Shape{shapes.Circle{R: 3}}, func(s shapes.Shape) s...
-cmd/demo/visit.go
-  10 cmd/demo.(*printer).Visit: func (p *printer) Visit(s shapes.Shape) error {
-... 14 more (offset=4)
+... 17 more (offset=4)

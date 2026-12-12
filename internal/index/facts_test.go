@@ -8,7 +8,7 @@ import (
 	"gograph/internal/graph"
 )
 
-// The facts below transcribe testdata/fixture/EXPECTED.md (M1 sections) with
+// The facts below transcribe testdata/fixture/EXPECTED.md (M1 and M1.5 sections) with
 // identity QNames. The golden file pins the full graph; these tables say
 // which parts of it are required, and what must never appear.
 
@@ -151,35 +151,61 @@ var requiredEdges = []edgeFact{
 	{graph.EdgeImplements, sh + ".Handle", "io.ReadCloser", nil, "ptr"},
 	// Direct recursion is a proven call edge.
 	{graph.EdgeCalls, sh + ".Depth", sh + ".Depth", []int32{9}, ""},
-	// Funcs used as values are references, never calls.
+	// Funcs used as values are references, never static calls.
 	{graph.EdgeCalls, demo + ".smallest", demo + ".pick", []int32{18}, ""},
 	{graph.EdgeReferences, demo + ".smallest", demo + ".smaller", []int32{18}, ""},
-	// Local types: the call through the local interface z has no edge.
+	// Local types: the call through the local interface z has no static edge.
 	{graph.EdgeCalls, sh + ".Largest", sh + ".Shape.Area", []int32{10}, ""},
 	{graph.EdgeReferences, sh + ".Largest", sh + ".Shape", []int32{5, 7}, ""},
 	{graph.EdgeCalls, mlog + ".Println", "log.Println", []int32{8}, ""},
 	{graph.EdgeCalls, demo + ".logBoth", "log.Println", []int32{11}, ""},
 	{graph.EdgeCalls, demo + ".logBoth", mlog + ".Println", []int32{12}, ""},
+
+	// Dynamic calls (M1.5): VTA targets. Calls on []Shape elements reach
+	// more types than listed here (EXPECTED.md explains why); these are the
+	// required ones.
+	{graph.EdgeCalls, sh + ".Total", sh + ".Circle.Area", []int32{24}, "dyn"},
+	{graph.EdgeCalls, sh + ".Total", sh + ".(*Square).Area", []int32{24}, "dyn"},
+	{graph.EdgeCalls, sh + ".worker", sh + ".Circle.Area", []int32{34}, "dyn"},
+	{graph.EdgeCalls, sh + ".worker", sh + ".(*Square).Area", []int32{34}, "dyn"},
+	{graph.EdgeCalls, sh + ".Largest", sh + ".Circle.Area", []int32{10}, "dyn"},
+	{graph.EdgeCalls, demo + ".main", sh + ".Circle.Area", []int32{18}, "dyn"},
+	{graph.EdgeCalls, sh + ".Walk", sh + ".(*mockVisitor).Visit", []int32{13}, "dyn"},
+	{graph.EdgeCalls, demo + ".pick", demo + ".smaller", []int32{7}, "dyn"},
+	{graph.EdgeCalls, demo + ".unitArea", sh + ".Circle.Area", []int32{10}, "dyn"},
+	{graph.EdgeCalls, demo + ".init.0", sh + ".(*Square).Area", []int32{17}, "dyn"},
+	{graph.EdgeCalls, sh + ".SumAreas", sh + ".Circle.Area", []int32{9}, "dyn"},
+	// ...and the static edges next to them keep no flag.
+	{graph.EdgeCalls, demo + ".unitArea", sh + ".Shape.Area", []int32{10}, ""},
+	{graph.EdgeCalls, demo + ".init.0", sh + ".Shape.Area", []int32{17}, ""},
+	{graph.EdgeCalls, sh + ".SumAreas", sh + ".Shape.Area", []int32{9}, ""},
+	{graph.EdgeCalls, demo + ".circleAreas", sh + ".SumAreas", []int32{13}, ""},
 }
 
 // forbiddenEdge matches edges of kind (any kind if 0) from (any node if "")
-// to (any node if "").
+// to (any node if ""). A static rule matches only edges without FlagDynamic.
 type forbiddenEdge struct {
 	kind     graph.EdgeKind
 	from, to string
 	why      string
+	static   bool
 }
 
 var forbiddenEdges = []forbiddenEdge{
-	{graph.EdgeImplements, sh + ".Square", sh + ".Named", "*Square has no String"},
-	{graph.EdgeImplements, sh + ".Named", "", "interface→interface is embeds, not implements"},
-	{0, sh + ".Registry", "sync.Locker", "sync.Locker is never referenced by the module"},
-	{graph.EdgeCalls, "", m + ".Measure", "conversions are not calls"},
-	{graph.EdgeContains, sh + ".Named", "", "Named declares no methods of its own"},
-	{graph.EdgeCalls, sh + ".Map", "", "the call through f has no static target"},
-	{graph.EdgeCalls, m + ".Measure.Area", "", "m() calls a func value; no static target"},
-	{graph.EdgeReferences, "", "error", "uses of error are not recorded (D-010)"},
-	{graph.EdgeCalls, "", demo + ".smaller", "smaller is only passed as a value"},
+	{graph.EdgeImplements, sh + ".Square", sh + ".Named", "*Square has no String", false},
+	{graph.EdgeImplements, sh + ".Named", "", "interface→interface is embeds, not implements", false},
+	{0, sh + ".Registry", "sync.Locker", "sync.Locker is never referenced by the module", false},
+	{graph.EdgeCalls, "", m + ".Measure", "conversions are not calls", false},
+	{graph.EdgeContains, sh + ".Named", "", "Named declares no methods of its own", false},
+	{graph.EdgeCalls, sh + ".Map", "", "f has no static target, and its dynamic targets are closures", false},
+	{graph.EdgeCalls, m + ".Measure.Area", "", "m() calls a func value; its only target is a closure", false},
+	{graph.EdgeReferences, "", "error", "uses of error are not recorded (D-010)", false},
+	{graph.EdgeCalls, "", demo + ".smaller", "smaller is only passed as a value; pick calls it dynamically", true},
+	// Dynamic precision checks (EXPECTED.md, "Dynamic calls").
+	{graph.EdgeCalls, sh + ".Walk", demo + ".(*printer).Visit", "no printer value ever reaches Walk; CHA reports it, because visitors holds a *printer", false},
+	{graph.EdgeCalls, sh + ".SumAreas", sh + ".(*Square).Area", "SumAreas is instantiated with Circle only", false},
+	{graph.EdgeCalls, demo + ".init.0", sh + ".Circle.Area", "s only ever holds a *Square", false},
+	{graph.EdgeCalls, demo + ".unitArea", sh + ".(*Square).Area", "the converted value is a Circle", false},
 }
 
 type nodeFact struct {
@@ -210,6 +236,9 @@ var requiredNodes = []nodeFact{
 	{m + ".init.2", graph.KindFunc, "a_test.go", 5, true}, // test inits are numbered last
 	{mlog + ".Println", graph.KindFunc, "log/log.go", 8, false},
 	{demo + ".logBoth", graph.KindFunc, "cmd/demo/logging.go", 10, false},
+	{demo + ".init.0", graph.KindFunc, "cmd/demo/hooks.go", 15, false},
+	{demo + ".unitArea", graph.KindVar, "cmd/demo/hooks.go", 10, false},
+	{sh + ".SumAreas", graph.KindFunc, "shapes/sum.go", 6, false},
 	{xt + ".stamp", graph.KindStruct, "shapes/example_test.go", 11, true},
 	{sh + ".mockVisitor", graph.KindStruct, "shapes/visit_test.go", 6, true},
 	{"error", graph.KindInterface, "", 0, false},
@@ -262,7 +291,7 @@ func TestFixtureFacts(t *testing.T) {
 
 	for _, f := range forbiddenEdges {
 		for _, e := range g.Edges {
-			if (f.kind == 0 || e.Kind == f.kind) &&
+			if (f.kind == 0 || e.Kind == f.kind) && !(f.static && e.Has(graph.FlagDynamic)) &&
 				(f.from == "" || g.Node(e.From).QName == f.from) &&
 				(f.to == "" || g.Node(e.To).QName == f.to) {
 				t.Errorf("forbidden %s %s -> %s @%d: %s", e.Kind, g.Node(e.From).QName, g.Node(e.To).QName, e.Line, f.why)

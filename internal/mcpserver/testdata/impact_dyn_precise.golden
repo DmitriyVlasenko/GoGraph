@@ -1,0 +1,5 @@
+impact of cmd/demo.(*printer).Visit (depth 3)
+direct: none
+transitive: none
+packages: 
+tests to run: none reach it

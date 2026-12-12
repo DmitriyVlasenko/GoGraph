@@ -1,0 +1,3 @@
+callers of cmd/demo.(*printer).Visit (depth 2)
+cmd/demo.(*printer).Visit
+  (none)

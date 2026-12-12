@@ -1,10 +1,10 @@
-package shapes  dir shapes  10 files (+2 test)
+package shapes  dir shapes  11 files (+2 test)
   Package shapes is a fixture: every construct here is asserted by gograph's golden tests.
 imports: errors fmt io math sync (tests: testing)
 imported by: cmd/demo, fixture, shapes_test
 interfaces (3): Named{shapes.Shape fmt.Stringer} Shape{Area Perimeter} Visitor{Visit}
 structs (6): Circle{R} ErrNegative{Dim} Handle{closed} List[T any]{items} Registry{Mutex items} Square{Side}
-funcs (6): Depth(n int) int; Drain(rc io.ReadCloser) error; Largest(shapes []Shape) Shape; Map[T, U any](xs []T, f func(T) U) []U; Total(shapes []Shape) float64; Walk(shapes []Shape, v Visitor) error
+funcs (7): Depth(n int) int; Drain(rc io.ReadCloser) error; Largest(shapes []Shape) Shape; Map[T, U any](xs []T, f func(T) U) []U; SumAreas[S Shape](xs []S) float64; Total(shapes []Shape) float64; Walk(shapes []Shape, v Visitor) error
 methods (6): Circle: Area Perimeter String; *ErrNegative: Error; *Handle: Close Read; List: Len; *List: Push; *Registry: Add Areas; *Square: Area Perimeter Scale
 unexported (1): worker
 tests (3): TestTotal TestWalk mockVisitor

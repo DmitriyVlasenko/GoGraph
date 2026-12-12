@@ -1,9 +1,12 @@
 callers of shapes.Circle.Area (depth 2)
 shapes.Circle.Area
-  cmd/demo.main  cmd/demo/main.go:18 [iface]
-  shapes.Largest  shapes/local.go:10 [iface]
-  shapes.Total  shapes/shape.go:24 [iface]
+  cmd/demo.main  cmd/demo/main.go:18 [dyn]
+  cmd/demo.unitArea  cmd/demo/hooks.go:10 [dyn]
+  shapes.Largest  shapes/local.go:10 [dyn]
+  shapes.SumAreas  shapes/sum.go:9 [dyn]
+    cmd/demo.circleAreas  cmd/demo/hooks.go:13
+  shapes.Total  shapes/shape.go:24 [dyn]
     cmd/demo.main  cmd/demo/main.go:16 (repeat)
-  shapes.worker  shapes/registry.go:34 [iface]
+  shapes.worker  shapes/registry.go:34 [dyn]
     shapes.(*Registry).Areas  shapes/registry.go:24 [go]
 (2 test callers hidden; pass tests=true)

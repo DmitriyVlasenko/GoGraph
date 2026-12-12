@@ -1,4 +1,5 @@
 callees of cmd/demo.smallest (depth 2)
 cmd/demo.smallest
   cmd/demo.pick  cmd/demo/values.go:4
+    cmd/demo.smaller  cmd/demo/values.go:16 [dyn] (repeat)
   cmd/demo.smaller  cmd/demo/values.go:16 [ref]

@@ -22,13 +22,21 @@ type Refs struct {
 	Items []Ref
 	Total int
 	Files int
+	Dyn   int // [dyn] calls of id, not listed: they name an interface method or a func value
 }
 
-// Refs lists the calls and references to id.
+// Refs lists the calls and references to id: the places that name it. A
+// [dyn] call does not name its target (s.Area() names Shape.Area, not
+// Circle.Area), so it is left to trace.
 func (e *Engine) Refs(id graph.NodeID, offset, limit int) Refs {
 	var all []Ref
 	files := map[string]bool{}
+	dyn := 0
 	for ed := range e.G.In(id) {
+		if ed.Kind == graph.EdgeCalls && ed.Has(graph.FlagDynamic) {
+			dyn++
+			continue
+		}
 		if ed.Kind != graph.EdgeCalls && ed.Kind != graph.EdgeReferences {
 			continue
 		}
@@ -49,7 +57,7 @@ func (e *Engine) Refs(id graph.NodeID, offset, limit int) Refs {
 		}
 		return cmp.Compare(e.Name(a.From), e.Name(b.From))
 	})
-	res := Refs{Total: len(all), Files: len(files)}
+	res := Refs{Total: len(all), Files: len(files), Dyn: dyn}
 	for _, r := range page(all, offset, limit, 30) {
 		if r.File != "" {
 			r.Text = e.Line(r.File, int(r.Line), 80)

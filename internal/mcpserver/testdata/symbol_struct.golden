@@ -3,4 +3,4 @@ struct shapes.Circle  shapes/circle.go:9-11
 fields: R float64
 methods: Area() float64, Perimeter() float64, String() string
 implements: shapes.Named, shapes.Shape, fmt.Stringer [ext]
-used: 6 refs from 4 pkgs
+used: 8 refs from 4 pkgs

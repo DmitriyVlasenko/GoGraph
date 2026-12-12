@@ -13,7 +13,8 @@ import (
 type Hit struct {
 	ID    graph.NodeID
 	Depth int
-	Iface bool // reached only through an interface method
+	Iface bool // reached only through an interface method at an unresolved site ([iface])
+	Dyn   bool // reached only through a [dyn] call (possible, by data flow), not [iface]
 }
 
 // Impact is the blast radius of changing a set of symbols.
@@ -33,8 +34,9 @@ type Impact struct {
 //
 // The walk also starts from what a target brings along: the fields and
 // methods of a type, and the interface methods a method implements, so that
-// callers through an interface count ([iface]). A changed interface method
-// directly affects every method implementing it.
+// callers through an interface count ([iface]) where VTA did not resolve the
+// call site; resolved sites reach the method through [dyn] calls edges. A
+// changed interface method directly affects every method implementing it.
 func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	if depth <= 0 {
 		depth = 3
@@ -42,12 +44,24 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	depth = min(depth, 5)
 	r := Impact{Targets: targets, Depth: depth}
 	dist := map[graph.NodeID]int{}
-	iface := map[graph.NodeID]bool{}
+	// How sure a hit is: proven (static edges only), dyn (a [dyn] edge on
+	// the way) or iface (an [iface] bridge on the way). Lower is surer; a
+	// hit keeps the surest way found at its distance.
+	const (
+		proven = iota
+		dyn
+		iface
+	)
+	how := map[graph.NodeID]int{}
+	bridged := map[graph.NodeID]bool{} // interface methods seeded only to reach their callers
 	var frontier []graph.NodeID
 	seed := func(id graph.NodeID, viaIface bool) {
 		if _, ok := dist[id]; !ok {
 			dist[id] = 0
-			iface[id] = viaIface
+			if viaIface {
+				how[id] = iface
+			}
+			bridged[id] = viaIface
 			frontier = append(frontier, id)
 		}
 	}
@@ -89,11 +103,21 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 				default:
 					continue
 				}
-				if _, ok := dist[ed.From]; ok {
+				if bridged[id] && e.Resolved(ed) {
+					continue // VTA resolved this site; it reaches the target as [dyn] or not at all
+				}
+				h := how[id]
+				if ed.Has(graph.FlagDynamic) {
+					h = max(h, dyn)
+				}
+				if prev, ok := dist[ed.From]; ok {
+					if prev == d && h < how[ed.From] {
+						how[ed.From] = h // a surer way at the same distance
+					}
 					continue
 				}
 				dist[ed.From] = d
-				iface[ed.From] = iface[id]
+				how[ed.From] = h
 				next = append(next, ed.From)
 			}
 		}
@@ -118,7 +142,7 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 			continue
 		}
 		pkgs[e.PkgName(n.Pkg)] = true
-		h := Hit{id, d, iface[id]}
+		h := Hit{id, d, how[id] == iface, how[id] == dyn}
 		if d == 1 {
 			r.Direct = append(r.Direct, h)
 		} else {

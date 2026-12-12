@@ -115,6 +115,14 @@ var goldenCases = []struct {
 	{"trace_in_ref", "trace", map[string]any{"name": "smaller"}},
 	{"trace_recursive", "trace", map[string]any{"name": "Depth"}},
 	{"trace_out_ref", "trace", map[string]any{"name": "smallest", "direction": "out"}},
+	// M1.5: VTA resolved Walk's call site to the mock only, so printer.Visit
+	// has no caller, not "Walk [iface]"; a [dyn] call does not name its
+	// target, so refs leaves it to trace; impact of the interface's other
+	// implementation, likewise, has no [iface] hit from Walk.
+	{"trace_in_dyn_precise", "trace", map[string]any{"name": "printer.Visit"}},
+	{"refs_method_dyn", "refs", map[string]any{"name": "shapes.Circle.Area"}},
+	{"impact_dyn_precise", "impact", map[string]any{"names": []string{"printer.Visit"}}},
+	{"symbol_dyn_precise", "symbol", map[string]any{"name": "printer.Visit"}},
 }
 
 func TestToolsGolden(t *testing.T) {

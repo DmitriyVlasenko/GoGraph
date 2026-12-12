@@ -1,3 +1,5 @@
 callers of cmd/demo.smaller (depth 2)
 cmd/demo.smaller
+  cmd/demo.pick  cmd/demo/values.go:7 [dyn]
+    cmd/demo.smallest  cmd/demo/values.go:18 (repeat)
   cmd/demo.smallest  cmd/demo/values.go:18 [ref]

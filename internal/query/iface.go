@@ -6,12 +6,33 @@ import (
 	"gograph/internal/graph"
 )
 
-// Until dynamic call edges exist (M1.5), a call through an interface reaches
-// only the interface method: shapes.Total calls shapes.Shape.Area, never
-// shapes.Circle.Area. These helpers bridge the gap from the graph alone, so
-// that trace and impact do not present implementations as dead code. Every
-// step they add is marked [iface] in the output: it is a possible dispatch,
-// not a proven one.
+// A static call through an interface reaches only the interface method:
+// shapes.Total calls shapes.Shape.Area, never shapes.Circle.Area. The indexer
+// resolves such call sites with VTA and adds [dyn] edges to the concrete
+// methods (M1.5, D-018). Where it found none (the values come from outside the
+// module, or the code did not type-check), these helpers bridge the gap from
+// the graph alone, so that trace and impact do not present implementations as
+// dead code. Every step they add is marked [iface] in the output: a possible
+// dispatch, not a resolved one (D-014).
+
+// siteKey identifies a call site by its caller, its line and the name of the
+// called method.
+type siteKey struct {
+	from graph.NodeID
+	line int32
+	name string
+}
+
+// Resolved reports whether ed, a static call of an interface method, is a
+// site VTA resolved: its caller has [dyn] calls on the same line to methods
+// of the same name. Bridging through a resolved site would repeat those
+// edges, or name implementations that VTA found never reach it.
+func (e *Engine) Resolved(ed graph.Edge) bool {
+	if ed.Kind != graph.EdgeCalls || ed.Has(graph.FlagDynamic) || !e.IsInterfaceMethod(ed.To) {
+		return false
+	}
+	return e.resolved[siteKey{ed.From, ed.Line, e.Node(ed.To).Name}]
+}
 
 // InterfaceMethods returns the interface methods that method m implements:
 // for every interface I that m's receiver type implements, I's method with

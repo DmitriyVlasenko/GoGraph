@@ -73,6 +73,11 @@ func TestBuildBrokenModule(t *testing.T) {
 		t.Fatalf("broken module reported no errors")
 	}
 	t.Logf("%d errors, first: %s", rep.ErrorCount, rep.Errors[0])
+	// Ill-typed packages get no SSA bodies, so the dynamic pass finds
+	// nothing here; it must still run without failing.
+	if rep.Dynamic.Err != "" {
+		t.Errorf("dynamic pass failed on broken code: %s", rep.Dynamic.Err)
+	}
 	checkInvariants(t, g)
 
 	const b = "example.com/broken"
@@ -110,6 +115,9 @@ func TestBuildExamples(t *testing.T) {
 		}
 		if rep.ErrorCount != 0 || rep.Unresolved != 0 {
 			t.Errorf("%s: %d errors %v, %d unresolved %v", dir, rep.ErrorCount, rep.Errors, rep.Unresolved, rep.UnresolvedSample)
+		}
+		if rep.Dynamic.Err != "" || rep.Dynamic.Edges == 0 {
+			t.Errorf("%s: dynamic pass: %d edges, err %q", dir, rep.Dynamic.Edges, rep.Dynamic.Err)
 		}
 		checkInvariants(t, g)
 	}

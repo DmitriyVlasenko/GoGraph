@@ -7,7 +7,7 @@
   "file": "shapes/shape.go",
   "line": 21
  },
- "text": "func shapes.Total(shapes []Shape) float64  shapes/shape.go:21-27\n  Total sums areas through the interface: a dynamic call site.\nused: 3 callers, 1 callees, 0 other refs\nsource shapes/shape.go:21-27\n21 func Total(shapes []Shape) float64 {\n22 \tvar sum float64\n23 \tfor _, s := range shapes {\n24 \t\tsum += s.Area()\n25 \t}\n26 \treturn sum\n27 }\n",
+ "text": "func shapes.Total(shapes []Shape) float64  shapes/shape.go:21-27\n  Total sums areas through the interface: a dynamic call site.\nused: 3 callers, 1 callees (+4 dynamic [dyn]), 0 other refs\nsource shapes/shape.go:21-27\n21 func Total(shapes []Shape) float64 {\n22 \tvar sum float64\n23 \tfor _, s := range shapes {\n24 \t\tsum += s.Area()\n25 \t}\n26 \treturn sum\n27 }\n",
  "related": [
   {
    "id": "example.com/fixture/cmd/demo.main",
@@ -32,6 +32,34 @@
    "name": "shapes.Shape.Area",
    "kind": "method",
    "rel": "callee"
+  },
+  {
+   "id": "example.com/fixture.Measure.Area",
+   "name": "fixture.Measure.Area",
+   "kind": "method",
+   "rel": "callee",
+   "mark": "dyn"
+  },
+  {
+   "id": "example.com/fixture/shapes.(*Square).Area",
+   "name": "shapes.(*Square).Area",
+   "kind": "method",
+   "rel": "callee",
+   "mark": "dyn"
+  },
+  {
+   "id": "example.com/fixture/shapes.Circle.Area",
+   "name": "shapes.Circle.Area",
+   "kind": "method",
+   "rel": "callee",
+   "mark": "dyn"
+  },
+  {
+   "id": "example.com/fixture/shapes_test.stamp.Area",
+   "name": "shapes_test.stamp.Area",
+   "kind": "method",
+   "rel": "callee",
+   "mark": "dyn"
   }
  ],
  "pkg": "shapes"

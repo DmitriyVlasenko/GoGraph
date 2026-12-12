@@ -41,6 +41,7 @@ type builder struct {
 	ifaces   []typeDecl // module and referenced external interfaces
 
 	views            map[*types.Package]map[string]*types.Package // see implements.go
+	spans            map[string][]declSpan                        // file → declarations, see dynamic.go
 	unresolved       int
 	unresolvedSample []string
 }
@@ -92,6 +93,7 @@ func newBuilder(fset *token.FileSet, module, root string, pkgs []*packages.Packa
 		owner:   map[*types.Var]*types.TypeName{},
 		scanned: map[*types.Package]bool{},
 		views:   map[*types.Package]map[string]*types.Package{},
+		spans:   map[string][]declSpan{},
 	}
 }
 
@@ -117,6 +119,7 @@ func (b *builder) extract() {
 	for _, w := range b.work {
 		b.walk(w)
 	}
+	b.work, b.embeds = nil, nil // they hold every package's types.Info
 }
 
 // ---- pass 1: packages ------------------------------------------------------
@@ -366,6 +369,7 @@ func (b *builder) declareFunc(p *packages.Package, f srcFile, d *ast.FuncDecl, i
 		b.addEdge(parent, id, graph.EdgeContains, 0, 0)
 		owner = id
 	}
+	b.span(f.rel, d.Pos(), d.End(), owner)
 	// The receiver is not walked: a method's own receiver type is not a reference.
 	b.queue(info, owner, d.Type, f.test)
 	if d.Body != nil {
@@ -418,6 +422,7 @@ func (b *builder) declareValues(p *packages.Package, f srcFile, d *ast.GenDecl) 
 			owners = []graph.NodeID{b.pkgNode[p.PkgPath]}
 		}
 		for _, o := range owners {
+			b.span(f.rel, s.Pos(), s.End(), o)
 			if s.Type != nil {
 				b.queue(info, o, s.Type, f.test)
 			}

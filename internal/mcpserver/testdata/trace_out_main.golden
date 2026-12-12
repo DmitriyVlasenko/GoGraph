@@ -8,10 +8,9 @@ cmd/demo.main
   shapes.(*Square).Scale  shapes/square.go:15
   shapes.Map  shapes/registry.go:37
   shapes.Shape.Area  shapes/shape.go:10
-    fixture.Measure.Area  fixture.go:21 [iface]
-    shapes.(*Square).Area  shapes/square.go:9 [iface]
-    shapes.Circle.Area  shapes/circle.go:14 [iface]
+    fixture.Measure.Area  fixture.go:21 [dyn]
+    shapes.(*Square).Area  shapes/square.go:9 [dyn]
+    shapes.Circle.Area  shapes/circle.go:14 [dyn]
   shapes.Total  shapes/shape.go:21
-    shapes.Shape.Area  shapes/shape.go:10 (repeat)
+    shapes.Shape.Area  shapes/shape.go:10
   [ext] fmt.Println, fmt.Sprint
-(1 test callee hidden; pass tests=true)
