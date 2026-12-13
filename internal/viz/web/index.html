@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gograph</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="board.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -12,6 +13,10 @@
 
 <header id="bar">
   <div class="brand">go<span>graph</span></div>
+  <div id="modes" role="group" aria-label="View">
+    <button id="mode-graph" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>3D Graph</button>
+    <button id="mode-board" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3h8v6H8zM2 16h7v5H2zm13 0h7v5h-7zm-3-7v4m-7 3v-3h14v3"/></svg>Architecture</button>
+  </div>
   <nav id="crumbs"></nav>
   <div id="searchbox">
     <input id="search" type="search" placeholder="Search symbols or packages  ( / )" autocomplete="off" spellcheck="false">
@@ -19,6 +24,38 @@
   </div>
   <button id="refresh" title="Reload this view (the server reindexes changed files)">&#x21bb;</button>
 </header>
+
+<main id="board" hidden>
+  <div id="board-top">
+    <div id="views" role="group" aria-label="Architecture view">
+      <button id="overview">Overview</button>
+      <button id="services">Services</button>
+      <button id="flow">Request Flow</button>
+      <button id="detailed">Detailed</button>
+    </div>
+    <div id="trail"></div>
+    <div id="actions"></div>
+    <div id="board-meta"></div>
+    <div id="board-hint">Select a card or link for evidence · Double-click ↗ to explore</div>
+  </div>
+  <div id="surface">
+    <div id="world">
+      <svg id="wires" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="blocks"></div>
+    </div>
+  </div>
+  <div id="relation" hidden></div>
+  <div id="board-note" role="status"></div>
+  <aside id="inspector" hidden></aside>
+  <div id="board-key"><span>Source fact</span><span>Possible</span></div>
+  <div id="board-tools" role="group" aria-label="Layout">
+    <button id="zoom-out" aria-label="Zoom out">−</button>
+    <button id="zoom-value" title="Actual size">100%</button>
+    <button id="zoom-in" aria-label="Zoom in">+</button>
+    <button id="fit-board" title="Fit all cards (F)">Fit</button>
+    <button id="reset-board" title="Discard manual positions for this view">Reset layout</button>
+  </div>
+</main>
 
 <aside id="panel" hidden>
   <button id="close" title="Close (Esc)">&times;</button>
@@ -30,6 +67,7 @@
 <aside id="lens" hidden>
   <div id="lens-head">
     <span id="lens-dot"></span>agent lens<span id="lens-state"></span>
+    <button id="lens-toggle" aria-expanded="false">Activity</button>
     <label title="Fly to what the agent asks about (pauses while you move the camera)"><input id="follow" type="checkbox"> follow</label>
   </div>
   <ol id="feed"></ol>
@@ -41,6 +79,10 @@
 <div id="help">drag: orbit &middot; right-drag: pan &middot; wheel: zoom &middot; click: details &middot; double-click: open &middot; Esc: back</div>
 <div id="fatal" hidden></div>
 
+<script src="board-layout.js"></script>
+<script src="board-capture.js"></script>
+<script src="board-controls.js"></script>
+<script src="board.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"sync"
 
 	"gograph/internal/graph"
 )
@@ -22,7 +23,12 @@ type Engine struct {
 	byDisplay  map[string]graph.NodeID
 	parent     []graph.NodeID   // node ID → container (contains in-edge), 0 if none
 	resolved   map[siteKey]bool // call sites with [dyn] edges, see Resolved
+	rpcWired   map[siteKey]bool // program walks use the command's registrations for these sites
 	src        *sourceCache
+	byFile     struct { // file → declarations with a line span, built on first use (see Changes)
+		once  sync.Once
+		decls map[string][]graph.NodeID
+	}
 }
 
 // New derives the lookup tables for g. root is the module root on disk.
@@ -36,6 +42,7 @@ func New(g *graph.Graph, root string) *Engine {
 		byDisplay:  make(map[string]graph.NodeID, len(g.Nodes)),
 		parent:     make([]graph.NodeID, len(g.Nodes)),
 		resolved:   map[siteKey]bool{},
+		rpcWired:   map[siteKey]bool{},
 		src:        newSourceCache(root),
 	}
 	for i := 1; i < len(g.Nodes); i++ {
@@ -50,7 +57,11 @@ func New(g *graph.Graph, root string) *Engine {
 		case ed.Kind == graph.EdgeContains:
 			e.parent[ed.To] = ed.From
 		case ed.Kind == graph.EdgeCalls && ed.Has(graph.FlagDynamic):
-			e.resolved[siteKey{ed.From, ed.Line, g.Nodes[ed.To].Name}] = true
+			k := siteKey{ed.From, ed.Line, g.Nodes[ed.To].Name}
+			e.resolved[k] = true
+			if ed.Has(graph.FlagRPCWiring) {
+				e.rpcWired[k] = true
+			}
 		}
 	}
 	return e

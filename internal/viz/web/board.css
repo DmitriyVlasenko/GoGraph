@@ -1,0 +1,205 @@
+/* Shared view selector */
+#modes, #board-tools {
+  display: flex; gap: 3px; align-items: center; padding: 3px;
+  border: 1px solid #303849; background: #111723; border-radius: 10px;
+}
+#modes button, #board button, #lens-toggle {
+  background: transparent; border: 0; font: inherit; color: inherit; cursor: pointer;
+}
+#modes button {
+  display: flex; gap: 7px; align-items: center; padding: 6px 10px;
+  white-space: nowrap; border-radius: 7px; font: 500 12px var(--sans); color: #a4b1c4;
+}
+#modes button[aria-pressed="true"] { color: #e6f3ff; background: #2b3749; box-shadow: 0 1px 3px #0005; }
+#modes button:hover, #board button:hover { color: white; }
+#modes button:disabled { opacity: .45; cursor: default; }
+#modes svg, .block svg { width:16px; height:16px; stroke: currentColor; fill:none; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; }
+#lens-toggle {display:none}
+.architecture #gl, .architecture #labels, .architecture #panel, .architecture #help,
+.architecture #legend, .architecture #status, .architecture #crumbs { display:none; }
+.architecture #bar { height:60px; background:#10151e; border-bottom:1px solid #272e3b; gap:20px; }
+.architecture #search, .architecture #refresh { background: #171e29; border-color:#2d3747; }
+.architecture #search:focus {border-color:#6acbbf}
+.architecture #mode-board {background:#203f40; color:#96f5df}
+.architecture .brand span {color:#64dbc9}
+#board {position:fixed;inset:60px 0 0; background:#0d1119; color:#dde6f4; user-select:none; }
+#surface {
+  position:absolute; inset:0; cursor:grab; touch-action:none; overflow:hidden;
+  background-image:radial-gradient(circle,#303a4c .9px,transparent 1px);
+}
+#surface:active, #board .block:active {cursor:grabbing}
+#world { position:absolute; width:0; height:0; transform-origin:0 0; }
+#wires {position:absolute; top:0; left:0; width:1px; height:1px; overflow:visible; pointer-events:none;}
+.wire {cursor:pointer;outline:none}
+#wires.focused :is(.wire,.wire-tag):not(.active,:hover,:focus) {opacity:.38}
+.wire path {fill:none; pointer-events:stroke}
+.wire .wire-hit {stroke:transparent;stroke-width:16}
+.wire .stroke {stroke:#788da7;stroke-width:1.6;marker-end:url(#tip-solid)}
+.wire.possible .stroke {stroke:#cf9866;stroke-dasharray:6 6;marker-end:url(#tip-possible)}
+.wire:is(.active,:hover,:focus) .stroke {stroke:#59e1ca;stroke-width:2.4;marker-end:url(#tip-active)}
+.wire-tag {cursor:pointer;pointer-events:all}
+.wire-tag rect {fill:#131b28;stroke:#344155}
+.wire-tag text {font:12px var(--mono);fill:#becfe4}
+.wire-tag.possible text {fill:#ffbf87}
+.wire-tag.possible rect {stroke:#67492f;fill:#211c1b}
+.wire-tag:is(.active,:hover) rect {stroke:#59e1ca}
+#board .block {
+  --tone:#b5a1fa;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  position:absolute;left:0;top:0;width:218px;height:104px; padding:14px 16px;
+  border-radius:13px; text-align:left; cursor:grab; background:#181e2a;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 6%,#181e2a),#171e29);
+  border:1px solid color-mix(in srgb,var(--tone) 36%,#273042);
+  box-shadow:0 5px 13px #0003,inset 0 1px #ffffff06;
+  transition:border-color .16s,box-shadow .2s,opacity .16s;
+}
+#board .block:is(.service,.command) {--tone:#5ee1c3}
+#board .block:is(.route,.http) {--tone:#70c1ff}
+#board .block:is(.sql,.interface) {--tone:#ffc373}
+#board .block:is(.func,.method,.var) {--tone:#97dba7}
+#board .block:is(:hover,.match,.selected) { border-color:var(--tone); box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 15%,transparent),0 8px 18px #0004; }
+#board .block.lit {border-color:#ffba56; box-shadow:0 0 0 2px #ffb24544,0 0 24px #ff9b1833}
+#board .block.muted {opacity:.33}
+.block-top,.eyebrow {font:600 10.5px/1.2 var(--sans);letter-spacing:1.15px;text-transform:uppercase;color:var(--tone,#92a4bc)}
+.block-top {display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.block-top svg {width:18px;height:18px}
+.block-top .enter {margin-left:auto;font-size:15px}
+.block strong, .block-detail {overflow:hidden; white-space:nowrap;text-overflow:ellipsis}
+.block strong {font:600 17px/1.25 var(--mono);letter-spacing:-.5px}
+.block-detail {font:12px/1.4 var(--sans);color:#a9b6ca;margin-top:4px}
+#board-top {position:absolute;top:18px;left:22px;z-index:1;max-width:calc(100% - 44px);pointer-events:none}
+#trail {display:flex;align-items:center;gap:10px;font:600 18px var(--sans)}
+#trail span {color:#59667b}
+#trail strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board #trail button {padding:0;pointer-events:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#board #trail button:not(:last-child){color:#99adbf;font-weight:400}
+#board #trail button:hover{color:#76decd}
+#board-meta {font:12px/1.4 var(--mono); color:#9aaac1; margin-top:5px}
+#board-hint {margin-top:4px;color:#8294ac;font-size:12px}
+#board-note {position:absolute;z-index:1;top:20px;right:20px;background:#1e2838;max-width:46%;padding:8px 12px;border-radius:8px;font-size:12px}
+#board-note:empty {display:none}
+#board-key, #board-tools, .architecture #lens {position:absolute; bottom:18px;z-index:2}
+#board-key {display:flex;gap:15px;left:22px;bottom:30px;font-size:12px;color:#a7b7cb}
+#board-key span::before {content:''; display:inline-block; vertical-align:middle; margin-right:7px;width:24px;border-top:2px solid #8498b1}
+#board-key span+span::before {border-top:2px dashed #d79f66}
+#board-tools {left:50%;transform:translateX(-50%);background:#181f2c;box-shadow:0 3px 10px #0003}
+#board #board-tools button {font:500 12px var(--sans);border-radius:6px;padding:7px 10px;white-space:nowrap}
+#board #board-tools button:hover, #board .jump:hover, #board .proof:hover {background:#293345}
+#board #board-tools :is(#zoom-in,#zoom-out) {font:18px/1 var(--mono)}
+#board #zoom-value {min-width:52px;font-variant-numeric:tabular-nums}
+#board #fit-board {border-left:1px solid #414b5a}
+.architecture #lens {left:auto;top:auto;right:18px;width:min(336px,95vw);background:#151c27;max-height:calc(100vh - 140px)}
+.architecture #lens:not(.expanded){width:auto}
+.architecture #lens:not(.expanded) :is(#feed,#lens-total) {display:none}
+.architecture #lens-toggle {display:block;font-size:11px;text-transform:none;letter-spacing:normal;color:#cad7e9;padding:2px 6px}
+.architecture #lens-toggle:hover {text-decoration:underline}
+#inspector {
+  position:absolute; right:16px; top:16px; bottom:76px; z-index:3; width:min(340px,40vw);
+  padding:22px 18px; background:#141b27fa; border:1px solid #354051; border-radius:14px;
+  overflow:auto; overflow-wrap:anywhere; box-shadow:0 18px 50px #0006;user-select:text;
+}
+#inspector h2 {font:600 18px/1.4 var(--mono);margin:10px 0 4px}
+#inspector h3 {margin:22px 0 10px}
+#inspector p {margin:6px 0;color:#adbed1}
+#inspector .confidence {display:block;margin-bottom:16px;color:#80dbc6;font-size:12px}
+#inspector .possible {color:#ffc790}
+#board .dismiss {position:absolute;top:10px;right:10px;color:#a3b0c3;font-size:22px}
+#board .jump, #board .primary {border:1px solid #39485d;border-radius:8px;font-size:12px;padding:8px 12px;margin:4px 8px 0 0}
+#board .primary {background:#1c443f;border-color:#2f7268;color:#a8f4e7}
+#board .primary:hover {background:#26544f}
+#board .proof {display:grid; gap:4px; width:100%; border-top:1px solid #2d3745; text-align:left; padding:11px 4px; font:12px/1.4 var(--mono)}
+.proof code {color:#89d2fc}
+.proof span {color:#acbdd1}
+@media (min-width: 721px) {
+  #inspector.left {left:16px;right:auto}
+}
+@media (max-width: 940px) {
+  #board-key, #board-hint, #bar .brand {display:none}
+  #bar, .architecture #bar {gap:8px;padding:10px}
+  #modes button {padding:6px}
+  #board-tools {left:12px;transform:none}
+}
+@media (max-width: 720px) {
+  #modes svg, #crumbs, .architecture #lens:not(.expanded) #lens-head label {display:none}
+  #searchbox {flex:1;min-width:0}
+  #inspector {top:auto;left:10px;right:10px;bottom:69px;width:auto;max-height:45%}
+  .architecture #lens {right:10px;bottom:68px;max-height:42vh}
+  .architecture:has(#inspector:not([hidden])) #lens {display:none}
+  #board-note {top:64px;left:12px;right:auto;max-width:90%}
+}
+
+/* Projection controls stay outside the pannable diagram. */
+#board-top {display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;top:14px;right:22px}
+#views, #actions {display:flex;gap:6px;align-items:center;pointer-events:auto}
+#views {border:1px solid #2f3948;border-radius:10px;padding:3px;background:#141a25}
+#board #views button,#board .option,#board .route-chip {padding:7px 12px;font:500 12px var(--sans);border-radius:7px;white-space:nowrap}
+#board #views button {color:#adc1d6}
+#board #views button[aria-pressed=true],#board .option[aria-pressed=true] {background:#22433f;color:#99f3df}
+#board #views button:hover,#board .option:hover {background:#293647;color:white}
+#board .option {border:1px solid #334053;color:#b7c8dd;background:#161e2b}
+#board .route-chip {border:1px solid #305671;background:#162c3e;color:#9dd7ff;font:600 12px var(--mono);max-width:205px;text-overflow:ellipsis;overflow:hidden}
+#board .route-chip:hover {background:#204664}
+#board .block .route-chip {margin-top:6px;align-self:start;padding:4px 9px}
+#board #actions {order:4;flex-basis:100%;overflow:auto;scrollbar-width:thin}
+#actions:empty,#board-hint:empty {display:none}
+#trail {min-width:0;font-size:15px;max-width:42%}
+#board-meta {margin:0;font-family:var(--sans)}
+#board-note {top:auto;bottom:70px;left:20px;right:auto;pointer-events:none}
+#surface {bottom:68px}
+#relation {position:absolute;bottom:70px;right:16px;z-index:2;background:#1c2735;padding:7px 12px;color:#e4efff;border-radius:7px;pointer-events:none}
+#board .block.component {--tone:#9cb7ff}
+#board .block.component:has(.enter) .block-detail {font:13px/1.4 var(--mono)}
+#board .block.neighbour:not(.lit) {border-color:#58b9ac}
+#board .block.uncertain {border-style:dashed;--tone:#f1b570}
+#board .block.lit::after {content:'Lens';position:absolute;top:-10px;right:8px;color:#261d0f;background:#ffbc66;padding:1px 7px;border-radius:8px;font-size:11px}
+#board .filter {width:100%;background:#111722;border:1px solid #4a5d76;color:white;border-radius:6px;padding:10px}
+#board .proof {overflow-wrap:anywhere}
+#board .proof strong {white-space:normal}
+#inspector {top:100px}
+@media (max-width:940px) {
+  #board-top {gap:7px 12px}
+  #board-meta {font-size:11px}
+  #board-hint {display:none}
+}
+@media (max-width:720px) {
+  #board-top {left:12px;right:12px;max-width:none;gap:7px}
+  #views {width:100%}
+  #board #views button {flex:1}
+  #board #views button,#board .option,#board .route-chip {padding:7px 8px}
+  #trail {font-size:13px;max-width:50%}
+  #board-meta {max-width:46%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #board-note {bottom:74px;left:10px}
+  #inspector {top:auto}
+  .architecture #lens:not(.expanded) {right:8px;bottom:16px;padding:6px}
+  #board #board-tools button {padding:5px}
+  #board-tools {left:8px}
+  #board #zoom-value {min-width:40px}
+  #board #actions {flex-wrap:wrap}
+  #board #actions button {font-size:11px;padding:6px 7px}
+  .architecture #lens:not(.expanded) #lens-head {font-size:0;gap:4px}
+  #board #board-tools button {font-size:11px}
+}
+#actions > button {flex-shrink:0}
+#board .block.component:has(.enter) .block-top {color:#98c5ff}
+#board .async-call {text-transform:none;font:600 12px var(--mono);letter-spacing:0;border-radius:4px;padding:1px 5px;background:#234538}
+#board .block.cache {--tone:#ff9084}
+#board .block.database {--tone:#83bdff}
+#board .block.messaging {--tone:#d4a2ff}
+#board .block.metrics {--tone:#6bd6af}
+#board .block.logging {--tone:#e8be73}
+#board .block.observability {--tone:#6bd6af}
+#board .block.rpc {--tone:#70c1ff}
+#board .block.storage {--tone:#93bcff}
+#board .block.tasks {--tone:#e7b486}
+#board .block.search {--tone:#c6a8ff}
+#board .block:is(.cache,.database,.messaging,.metrics,.logging,.observability,.rpc,.storage,.tasks,.search) .block-detail {font:13px/1.4 var(--mono)}
+#board[data-mode="services"] #actions {flex-wrap:wrap}
+#board[data-mode="services"] #actions .option:last-child {margin-left:6px;color:#99d4ff}
+#board[data-mode="services"] .wire-tag text {font:600 12px var(--mono)}
+@media(max-width:480px) {
+  #board #views button {font-size:11px;padding:8px 4px}
+  #board #views {gap:1px}
+  #board[data-mode="services"] #actions {gap:4px}
+  #board[data-mode="services"] #actions .option {padding:6px}
+  #board[data-mode="services"] #actions .option:last-child {margin:0}
+}

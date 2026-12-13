@@ -39,6 +39,8 @@ type builder struct {
 	embeds   []embedding
 	concrete []typeDecl // module named non-interface types
 	ifaces   []typeDecl // module and referenced external interfaces
+	routes   routerSites
+	rpc      rpcAnalysis
 
 	views            map[*types.Package]map[string]*types.Package // see implements.go
 	spans            map[string][]declSpan                        // file → declarations, see dynamic.go
@@ -97,7 +99,7 @@ func newBuilder(fset *token.FileSet, module, root string, pkgs []*packages.Packa
 	}
 }
 
-func (b *builder) extract() {
+func (b *builder) extract() int {
 	for _, p := range b.pkgs {
 		if p.Types != nil && p.TypesInfo != nil {
 			b.declarePackage(p)
@@ -116,10 +118,16 @@ func (b *builder) extract() {
 	for _, e := range b.embeds {
 		b.embed(e)
 	}
+	b.prepareRPCBindings()
 	for _, w := range b.work {
 		b.walk(w)
 	}
+	b.recordRouterSites()
+	rpcEdges := b.finishRPCBindings()
+	b.routes = routerSites{}
+	b.rpc = rpcAnalysis{}
 	b.work, b.embeds = nil, nil // they hold every package's types.Info
+	return rpcEdges
 }
 
 // ---- pass 1: packages ------------------------------------------------------
@@ -368,6 +376,11 @@ func (b *builder) declareFunc(p *packages.Package, f srcFile, d *ast.FuncDecl, i
 		}
 		b.addEdge(parent, id, graph.EdgeContains, 0, 0)
 		owner = id
+		if !f.test && d.Body != nil {
+			b.routes.declareParams(id, fn.Signature().Params())
+			b.declareRouteJoin(info, fn, d.Body)
+			b.collectRPCFunction(id, info, fn, d.Body)
+		}
 	}
 	b.span(f.rel, d.Pos(), d.End(), owner)
 	// The receiver is not walked: a method's own receiver type is not a reference.
@@ -430,6 +443,14 @@ func (b *builder) declareValues(p *packages.Package, f srcFile, d *ast.GenDecl) 
 				b.queue(info, o, v, f.test)
 			}
 		}
+		if !f.test {
+			for i, name := range s.Names {
+				b.routes.bind(info, name, s.Values, i, len(s.Names))
+				if len(s.Names) == len(s.Values) {
+					b.declareRPCDescriptor(info, name, s.Values[i])
+				}
+			}
+		}
 	}
 }
 
@@ -466,6 +487,16 @@ func (b *builder) imports(p *packages.Package) {
 					Kind: graph.KindPackage, Name: name, QName: ipath, Pkg: ipath,
 					Exported: true, External: true,
 				})
+			} else if !test {
+				if b.g.ImportSites == nil {
+					b.g.ImportSites = make(map[[2]graph.NodeID]graph.ImportSite)
+				}
+				key := [2]graph.NodeID{from, to}
+				if _, seen := b.g.ImportSites[key]; !seen {
+					file, _ := b.g.Lookup("file:" + rel)
+					line, _ := b.lines(imp.Pos(), imp.End())
+					b.g.ImportSites[key] = graph.ImportSite{File: file, Line: line}
+				}
 			}
 			if prev, seen := onlyTest[to]; seen {
 				onlyTest[to] = prev && test
@@ -505,6 +536,10 @@ func (b *builder) embed(e embedding) {
 // Conversions T(x) name a type, so they are references.
 func (b *builder) walk(w pending) {
 	calls := map[*ast.Ident]graph.EdgeFlag{}
+	var requests map[*ast.CallExpr]requestEvidence
+	if !w.test {
+		requests = httpRequests(w.info, w.node)
+	}
 	mark := func(c *ast.CallExpr, f graph.EdgeFlag) {
 		if id := calleeIdent(c.Fun); id != nil {
 			if _, seen := calls[id]; !seen {
@@ -514,12 +549,44 @@ func (b *builder) walk(w pending) {
 	}
 	ast.Inspect(w.node, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.AssignStmt:
+			if !w.test {
+				for i, lhs := range x.Lhs {
+					id, _ := lhs.(*ast.Ident)
+					b.routes.bind(w.info, id, x.Rhs, i, len(x.Lhs))
+					b.routes.bindRouteString(w.info, lhs, x.Rhs, i, len(x.Lhs))
+				}
+			}
+		case *ast.ValueSpec:
+			if !w.test {
+				for i, id := range x.Names {
+					b.routes.bind(w.info, id, x.Values, i, len(x.Names))
+					b.routes.bindRouteString(w.info, id, x.Values, i, len(x.Names))
+				}
+			}
+		case *ast.RangeStmt:
+			if !w.test && x.Tok == token.ASSIGN {
+				b.routes.bindRouteString(w.info, x.Key, nil, 0, 1)
+				b.routes.bindRouteString(w.info, x.Value, nil, 0, 1)
+			}
+		case *ast.UnaryExpr:
+			if !w.test && x.Op == token.AND {
+				b.routes.bindRouteString(w.info, x.X, nil, 0, 1)
+			}
 		case *ast.GoStmt: // visited before its CallExpr, so the flag sticks
 			mark(x.Call, graph.FlagGo)
 		case *ast.DeferStmt:
 			mark(x.Call, graph.FlagDefer)
+		case *ast.CompositeLit:
+			if !w.test {
+				b.recordClientLiteral(w, x)
+			}
 		case *ast.CallExpr:
 			mark(x, 0)
+			if !w.test {
+				b.recordSite(w, x, requests[x])
+				b.collectRouterCall(w, x)
+			}
 		}
 		return true
 	})

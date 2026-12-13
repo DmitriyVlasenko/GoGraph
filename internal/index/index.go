@@ -38,7 +38,7 @@ type Report struct {
 	// UnresolvedSample holds up to maxErrors distinct QNames behind Unresolved.
 	UnresolvedSample []string
 
-	Dynamic DynamicStats // dynamic calls resolved by SSA + VTA (dynamic.go)
+	Dynamic DynamicStats // modeled gRPC dispatch and dynamic calls resolved by SSA + VTA
 
 	Load, Extract, Implements, DynamicTime time.Duration
 }
@@ -86,13 +86,14 @@ func Build(dir string) (*graph.Graph, *Report, error) {
 
 	b := newBuilder(fset, mod.Path, mod.Dir, pkgs)
 	start = time.Now()
-	b.extract()
+	rpcEdges := b.extract()
 	rep.Extract = time.Since(start)
 	start = time.Now()
 	b.implements()
 	rep.Implements = time.Since(start)
 	start = time.Now()
 	rep.Dynamic = b.dynamic(all) // last: it releases the packages' type info
+	rep.Dynamic.Edges += rpcEdges
 	rep.DynamicTime = time.Since(start)
 
 	rep.Packages = len(b.pkgNode)

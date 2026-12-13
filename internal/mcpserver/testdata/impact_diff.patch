@@ -1,0 +1,54 @@
+diff --git a/README.md b/README.md
+index 1111111..2222222 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1 @@
+-old
++new
+diff --git a/nested/main.go b/nested/main.go
+index 3333333..4444444 100644
+--- a/nested/main.go
++++ b/nested/main.go
+@@ -3 +3 @@
+-func main() {}
++func main() { println() }
+diff --git a/shapes/gone.go b/shapes/gone.go
+deleted file mode 100644
+index 5555555..0000000
+--- a/shapes/gone.go
++++ /dev/null
+@@ -1,3 +0,0 @@
+-package shapes
+-
+-func Gone() {}
+diff --git a/shapes/shape.go b/shapes/shape.go
+index 6666666..7777777 100644
+--- a/shapes/shape.go
++++ b/shapes/shape.go
+@@ -5 +5 @@
+-import ("fmt")
++import "fmt"
+@@ -13,3 +12,0 @@ type Shape interface {
+-
+-// Old was removed between two declarations.
+-type Old int
+@@ -28,2 +24,0 @@ func Total(shapes []Shape) float64 {
+-		// a removed line inside Total
+-		_ = s
+diff --git a/shapes/shape_test.go b/shapes/shape_test.go
+index 8888888..9999999 100644
+--- a/shapes/shape_test.go
++++ b/shapes/shape_test.go
+@@ -7 +7 @@ func TestTotal(t *testing.T) {
+-	if got != 5 {
++	if got != 4 {
+diff --git a/shapes/square.go b/shapes/square.go
+index aaaaaaa..bbbbbbb 100644
+--- a/shapes/square.go
++++ b/shapes/square.go
+@@ -5 +5 @@ type Square struct {
+-	Side int
++	Side float64
+@@ -9 +9 @@ func (s *Square) Perimeter() float64 { return 4 * s.Side }
+-func (s *Square) Area() float64 { return s.Side * s.Side * 1 }
++func (s *Square) Area() float64 { return s.Side * s.Side }

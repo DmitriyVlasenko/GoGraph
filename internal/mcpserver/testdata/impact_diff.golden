@@ -1,0 +1,10 @@
+impact of changes since HEAD (0123abcd4), depth 3: 4 Go files
+changed (5): shapes.(*Square).Area, shapes.Depth, shapes.Square.Side, shapes.Total, shapes.TestTotal
+direct (6): cmd/demo.init.0, cmd/demo.main, shapes.(*Square).Perimeter, shapes.(*Square).Scale, shapes.Largest [dyn], shapes.worker [dyn]
+transitive (1): shapes.(*Registry).Areas [dyn]
+packages: cmd/demo, shapes
+tests to run (2): shapes.TestTotal, shapes_test.ExampleTotal
+outside declarations (2): shapes/shape.go:5, shapes/shape.go:12
+deleted files (1): shapes/gone.go
+not in the graph (1): nested/main.go
+not Go: 1 file

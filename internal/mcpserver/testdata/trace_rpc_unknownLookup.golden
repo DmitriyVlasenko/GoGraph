@@ -1,0 +1,5 @@
+callees of rpcfixture.unknownLookup (depth 2)
+rpcfixture.unknownLookup
+  rpcfixture.Catalog.Lookup  rpcfixture/service.go:12
+    rpcfixture.(*Alternative).Lookup  rpcfixture/service.go:26 [iface]
+    rpcfixture.(*Primary).Lookup  rpcfixture/service.go:18 [iface]

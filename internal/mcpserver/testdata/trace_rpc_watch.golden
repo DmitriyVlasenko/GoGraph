@@ -1,0 +1,4 @@
+callees of rpcfixture.watch (depth 2)
+rpcfixture.watch
+  rpcfixture.Catalog.Watch  rpcfixture/service.go:13
+    rpcfixture.(*Primary).Watch  rpcfixture/service.go:19 [dyn]

@@ -70,6 +70,7 @@ func TestScan(t *testing.T) {
 func TestSaveLoadRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	g := sampleGraph()
+	g.Sites = []graph.Site{{Kind: "client", Owner: 1, Line: 4, Product: "Kafka", Action: "publish", API: "github.com/segmentio/kafka-go.(*Writer).WriteMessages"}}
 	m := &Meta{Module: "example.com/m", Root: "/r", Tool: version.String(), IndexedAt: time.Unix(1700000000, 0).UTC()}
 	if err := Save(dir, g, m); err != nil {
 		t.Fatal(err)
@@ -77,6 +78,9 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 	got, meta, err := Load(dir)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !slices.Equal(g.Sites, got.Sites) {
+		t.Fatalf("client sites after Load = %+v", got.Sites)
 	}
 	if meta.Format != Format || meta.Nodes != 2 || meta.Edges != 1 || meta.Module != "example.com/m" {
 		t.Fatalf("meta = %+v", meta)

@@ -8,8 +8,8 @@ import (
 
 // A static call through an interface reaches only the interface method:
 // shapes.Total calls shapes.Shape.Area, never shapes.Circle.Area. The indexer
-// resolves such call sites with VTA and adds [dyn] edges to the concrete
-// methods (M1.5, D-018). Where it found none (the values come from outside the
+// resolves such call sites with VTA or modeled gRPC registrations and adds
+// [dyn] edges to the concrete methods. Where it found none (values from outside the
 // module, or the code did not type-check), these helpers bridge the gap from
 // the graph alone, so that trace and impact do not present implementations as
 // dead code. Every step they add is marked [iface] in the output: a possible
@@ -24,9 +24,9 @@ type siteKey struct {
 }
 
 // Resolved reports whether ed, a static call of an interface method, is a
-// site VTA resolved: its caller has [dyn] calls on the same line to methods
+// resolved site: its caller has [dyn] calls on the same line to methods
 // of the same name. Bridging through a resolved site would repeat those
-// edges, or name implementations that VTA found never reach it.
+// edges or name implementations the analysis did not find at the site.
 func (e *Engine) Resolved(ed graph.Edge) bool {
 	if ed.Kind != graph.EdgeCalls || ed.Has(graph.FlagDynamic) || !e.IsInterfaceMethod(ed.To) {
 		return false

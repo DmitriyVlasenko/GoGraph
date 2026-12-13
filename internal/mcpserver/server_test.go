@@ -16,7 +16,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"gograph/internal/gitdiff"
 	"gograph/internal/render"
+	"gograph/internal/viz"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/")
@@ -27,10 +29,18 @@ const fixtureDir = "../../testdata/fixture"
 // in-memory client session: every test goes over the real MCP wire format.
 func connect(t *testing.T, dir string) (*Server, *mcp.ClientSession) {
 	t.Helper()
+	return connectMode(t, dir, false)
+}
+func connectMode(t *testing.T, dir string, viewer bool) (*Server, *mcp.ClientSession) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancel)
 	s := New(dir, t.TempDir(), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s.diff = fakeDiff
 	s.Start()
+	if viewer {
+		s.Snapshot = viz.New(s.idx).Snapshot
+	}
 	st, ct := mcp.NewInMemoryTransports()
 	if _, err := s.MCP().Connect(ctx, st, nil); err != nil {
 		t.Fatal(err)
@@ -41,6 +51,22 @@ func connect(t *testing.T, dir string) (*Server, *mcp.ClientSession) {
 	}
 	t.Cleanup(func() { cs.Close() })
 	return s, cs
+}
+
+// fakeDiff stands in for git in impact diff=: any base gets the canned
+// diff in testdata/impact_diff.patch against the fixture, plus shapes/depth.go
+// as an untracked file. gitdiff's own tests run the real git.
+func fakeDiff(_ context.Context, _, base string) (gitdiff.Result, error) {
+	data, err := os.ReadFile(filepath.Join("testdata", "impact_diff.patch"))
+	if err != nil {
+		return gitdiff.Result{}, err
+	}
+	files, err := gitdiff.Parse(strings.ReplaceAll(string(data), "\r\n", "\n"))
+	if err != nil {
+		return gitdiff.Result{}, err
+	}
+	files = append(files, gitdiff.File{Path: "shapes/depth.go", New: true})
+	return gitdiff.Result{Base: base, Commit: "0123abcd4", Files: files}, nil
 }
 
 // call invokes a tool and returns its text, checking the result shape: one
@@ -123,6 +149,10 @@ var goldenCases = []struct {
 	{"refs_method_dyn", "refs", map[string]any{"name": "shapes.Circle.Area"}},
 	{"impact_dyn_precise", "impact", map[string]any{"names": []string{"printer.Visit"}}},
 	{"symbol_dyn_precise", "symbol", map[string]any{"name": "printer.Visit"}},
+	// M4: a canned diff (fakeDiff): a field, a method body, a deletion inside
+	// Total and one between declarations, an import, a changed test, an
+	// untracked file, a deleted file, a file of another module, a README.
+	{"impact_diff", "impact", map[string]any{"diff": "HEAD"}},
 }
 
 func TestToolsGolden(t *testing.T) {
@@ -158,6 +188,17 @@ func TestBookshopGolden(t *testing.T) {
 	for _, c := range bookshopCases {
 		t.Run(c.file, func(t *testing.T) {
 			checkGolden(t, cs, filepath.Join("testdata", "bookshop"), c.file, c.tool, c.args)
+		})
+	}
+}
+
+func TestRPCDispatchGolden(t *testing.T) {
+	_, cs := connect(t, fixtureDir+"/integrations")
+	for _, handler := range []string{"watch", "unknownLookup"} {
+		t.Run(handler, func(t *testing.T) {
+			checkGolden(t, cs, "testdata", "trace_rpc_"+handler, "trace", map[string]any{
+				"name": "rpcfixture." + handler, "direction": "out", "depth": 2,
+			})
 		})
 	}
 }
@@ -198,7 +239,12 @@ func checkGolden(t *testing.T, cs *mcp.ClientSession, dir, file, tool string, ar
 
 // Tool schemas and the instructions are paid for on every agent turn.
 func TestToolListCost(t *testing.T) {
-	_, cs := connect(t, fixtureDir)
+	for _, viewer := range []bool{false, true} {
+		checkTools(t, viewer)
+	}
+}
+func checkTools(t *testing.T, viewer bool) {
+	_, cs := connectMode(t, fixtureDir, viewer)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -216,7 +262,10 @@ func TestToolListCost(t *testing.T) {
 	wantRequired := map[string][]string{
 		"overview": nil, "reindex": nil,
 		"search": {"query"}, "symbol": {"name"}, "trace": {"name"}, "implements": {"name"},
-		"refs": {"name"}, "package": {"path"}, "impact": {"names"},
+		"refs": {"name"}, "package": {"path"}, "impact": nil,
+	}
+	if viewer {
+		wantRequired["architecture_snapshot"] = nil
 	}
 	var names []string
 	for _, tool := range res.Tools {
@@ -243,6 +292,24 @@ func TestToolListCost(t *testing.T) {
 	}
 }
 
+func TestSnapshotGolden(t *testing.T) {
+	_, cs := connectMode(t, fixtureDir, true)
+	got := call(t, cs, "architecture_snapshot", map[string]any{"view": "overview", "image": false})
+	if render.EstimateTokens(got) > 800 {
+		t.Fatal("snapshot over budget")
+	}
+	const file = "testdata/architecture_snapshot.golden"
+	if *update {
+		if err := os.WriteFile(file, []byte(got), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(file)
+	if err != nil || got != string(want) {
+		t.Fatalf("snapshot differs: %v\n%s", err, got)
+	}
+}
+
 // After a file changes, the next call reindexes before answering.
 func TestReindexesWhenFilesChange(t *testing.T) {
 	dir := t.TempDir()
@@ -266,6 +333,27 @@ func TestReindexesWhenFilesChange(t *testing.T) {
 	}
 	if out := call(t, cs, "reindex", nil); !strings.HasPrefix(out, "indexed example.com/fixture in") {
 		t.Fatalf("reindex = %q", out)
+	}
+}
+
+// impact diff= maps a diff's line numbers onto the graph, so it looks at the
+// files at once, inside the recheck interval that other tools honour.
+func TestImpactDiffIgnoresRecheckInterval(t *testing.T) {
+	dir := t.TempDir()
+	copyTree(t, fixtureDir, dir)
+	s, cs := connect(t, dir)
+	call(t, cs, "overview", nil)
+	s.idx.SetRecheck(time.Hour)
+	src := "package shapes\n\ntype Hexagon struct{ Side float64 }\n"
+	if err := os.WriteFile(filepath.Join(dir, "shapes", "hexagon.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out := call(t, cs, "search", map[string]any{"query": "Hexagon"}); !strings.Contains(out, "no matches") {
+		t.Fatalf("search checked the files inside the interval; this test needs it not to:\n%s", out)
+	}
+	out := call(t, cs, "impact", map[string]any{"diff": "HEAD"})
+	if !strings.HasPrefix(out, "reindexed: 1 files changed") {
+		t.Fatalf("impact diff= answered from the old graph:\n%s", out)
 	}
 }
 

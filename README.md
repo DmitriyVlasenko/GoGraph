@@ -5,8 +5,8 @@ A compiler-accurate code graph of a Go module, for AI agents and for humans.
 - **For agents:** an MCP server. It answers questions like "who implements this interface",
   "who calls this", "what breaks if I change it" and "what is in this package" in a few hundred
   tokens, instead of a dozen `grep` + file reads.
-- **For humans:** an interactive 3D view of the same graph. The agent lens shows, live, which
-  parts of the code your agent is looking at.
+- **For humans** you can explore the code in 3D or trace services on a dark
+  architecture board. The agent lens shows which parts of the code your agent queries.
 
 The graph is built by the Go type checker (`go/packages`, `go/types`, SSA), not by text
 matching. Implicit interface satisfaction, embedding, generics and dynamic dispatch are
@@ -18,6 +18,7 @@ resolved, not guessed.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [MCP tool contract](docs/MCP_TOOLS.md)
+- [Token benchmark](docs/BENCHMARKS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Decisions](docs/DECISIONS.md)
 
@@ -36,14 +37,51 @@ go run ./cmd/gograph call -C examples/bookshop implements '{"name":"store.Reposi
 go run ./cmd/gograph call -C examples/bookshop trace '{"name":"PlaceOrder","depth":3}'
 ```
 
-`gograph serve examples/bookshop` opens the 3D graph at http://127.0.0.1:7777/.
+`gograph serve examples/bookshop` serves the 3D graph at http://127.0.0.1:7777/.
+Choose **Architecture** for the four-component Overview. Select **POST /orders**
+to trace the handler, then select `PlaceOrder` to inspect its calls. Use
+**Detailed** for the package board and double-click `orders` for symbols.
 
 `gograph mcp [dir]` serves the same tools to an MCP client. This repo's `.mcp.json` does that
-for Claude Code. See [examples/bookshop](examples/bookshop/README.md) for a first token
-comparison against grep.
+for Claude Code. The [token benchmark](docs/BENCHMARKS.md) compares 20 questions
+against grep and file reads, including cases where grep wins.
 
 `gograph mcp --viz 127.0.0.1:7780 [dir]` also serves the 3D view, with the **agent lens**: open
 http://127.0.0.1:7780/ while your agent works, and each tool call lights up the code it asked
 about, with a feed of calls and the tokens they cost. Use a port no other process holds (the
 standalone viewer defaults to 7777): if it is taken, the tools still work, the view is missing,
 and the only trace is a warning in the MCP server's log.
+
+With `mcp --viz`, open Architecture and ask the agent to use
+[`architecture_snapshot`](docs/MCP_TOOLS.md#architecture_snapshot) to explain
+the current board or a specific route. The tool returns a numbered diagram
+and a source key. Set `image: false` for the key alone.
+
+## Try the architecture board
+
+Run a demo from the repository root. Each works without an AI client.
+
+```sh
+go run ./cmd/gograph serve --addr 127.0.0.1:7885 examples/checkout
+go run ./cmd/gograph serve --addr 127.0.0.1:7782 examples/login
+go run ./internal/devtools/lensdemo -addr 127.0.0.1:7781 -gap 3s examples/bookshop
+```
+
+- [Checkout · Services](http://127.0.0.1:7885/#architecture?mode=services)
+  maps the API and worker to PostgreSQL, Kafka and Redis. Select Kafka and
+  **All call sites** to find producers and consumers. **Browse all** searches
+  beyond the visible cards. [POST /orders](http://127.0.0.1:7885/#architecture?mode=flow&route=POST+/orders)
+  isolates the handler's dependencies. Go may download the example's client
+  libraries on first use. No running database or broker is required.
+  See [supported clients and limits](docs/ARCHITECTURE.md#service-dependencies).
+- [Login](http://127.0.0.1:7782/#architecture) shows two programs. Select
+  the dashed `POST /login` link to see the HTTP client call and the matching
+  registration. A match suggests a possible destination. Deployment routing is unknown.
+- [Bookshop](http://127.0.0.1:7781/#architecture) shows one program. The demo
+  runs a script that calls MCP tools every three seconds. Amber highlights
+  identify the code each tool touched. They do not measure application traffic.
+
+Drag a card to move it or drag the background to pan. Zoom with the wheel.
+Press `/` to search this view, Enter to cycle through matches, `F` to fit and
+Escape to step back. **Reset layout** discards this view's saved positions.
+See [Architecture View](docs/ARCHITECTURE.md#architecture-view) for scope and limits.

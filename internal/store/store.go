@@ -26,7 +26,15 @@ import (
 //
 // Format 2 (M1.5): calls edges with FlagDynamic, resolved by VTA. A format-1
 // snapshot would load fine but answer with [iface] guesses only.
-const Format = 2
+// Format 3 (M3.6): typed HTTP and SQL call sites and local import locations.
+// Format 4 (M3.8): typed infrastructure client operations.
+// Format 5: typed chi and Gorilla mux route registrations.
+// Format 6: typed Cassandra, Prometheus and logging operations.
+// Format 7: additional integration sites and RPC procedure names.
+// Format 8: generated gRPC callback dispatch inferred from typed registrations.
+// Format 9: command-specific framework registration edges.
+// Format 10: partial route paths and HTTP request evidence.
+const Format = 10
 
 const (
 	graphFile = "graph.gob"

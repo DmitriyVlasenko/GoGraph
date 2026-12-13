@@ -1,0 +1,264 @@
+{
+ "dependencies": 4,
+ "mode": "services",
+ "revision": 1,
+ "programs": 2,
+ "module": "example.com/services",
+ "nodes": [
+  {
+   "routes": 2,
+   "id": "example.com/services/cmd/api.main",
+   "name": "cmd/api",
+   "kind": "service",
+   "detail": "2 HTTP routes",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 17,
+     "detail": "entry point"
+    },
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 18,
+     "detail": "POST /orders"
+    },
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 19,
+     "detail": "GET /orders"
+    }
+   ],
+   "packages": [
+    "cmd/api"
+   ]
+  },
+  {
+   "id": "tech:Kafka",
+   "name": "Kafka",
+   "kind": "messaging",
+   "detail": "consume · publish",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.broker",
+     "name": "cmd/api.broker",
+     "file": "cmd/api/main.go",
+     "line": 15,
+     "detail": "setup · github.com/segmentio/kafka-go.Writer"
+    },
+    {
+     "id": "example.com/services/cmd/api.place",
+     "name": "cmd/api.place",
+     "file": "cmd/api/main.go",
+     "line": 27,
+     "detail": "publish · github.com/segmentio/kafka-go.(*Writer).WriteMessages"
+    },
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 9,
+     "detail": "setup · github.com/segmentio/kafka-go.NewReader"
+    },
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 10,
+     "detail": "consume · github.com/segmentio/kafka-go.(*Reader).ReadMessage"
+    }
+   ]
+  },
+  {
+   "id": "tech:Redis",
+   "name": "Redis",
+   "kind": "cache",
+   "detail": "read · write",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.cache",
+     "name": "cmd/api.cache",
+     "file": "cmd/api/main.go",
+     "line": 13,
+     "detail": "setup · github.com/redis/go-redis/v9.NewClient"
+    },
+    {
+     "id": "example.com/services/cmd/api.get",
+     "name": "cmd/api.get",
+     "file": "cmd/api/main.go",
+     "line": 29,
+     "detail": "read · github.com/redis/go-redis/v9.cmdable.Get"
+    },
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 11,
+     "detail": "write · github.com/redis/go-redis/v9.cmdable.Set"
+    },
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 11,
+     "detail": "setup · github.com/redis/go-redis/v9.NewClient"
+    }
+   ]
+  },
+  {
+   "id": "example.com/services/cmd/worker.main",
+   "name": "cmd/worker",
+   "kind": "command",
+   "detail": "Executable",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 8,
+     "detail": "entry point"
+    }
+   ],
+   "packages": [
+    "cmd/worker"
+   ]
+  },
+  {
+   "id": "tech:PostgreSQL",
+   "name": "PostgreSQL",
+   "kind": "database",
+   "detail": "execute",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.db",
+     "name": "cmd/api.db",
+     "file": "cmd/api/main.go",
+     "line": 14,
+     "detail": "setup · github.com/jackc/pgx/v5/pgxpool.New"
+    },
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 20,
+     "detail": "setup · database/sql.Open · pgx"
+    },
+    {
+     "id": "example.com/services/cmd/api.place",
+     "name": "cmd/api.place",
+     "file": "cmd/api/main.go",
+     "line": 26,
+     "detail": "execute · github.com/jackc/pgx/v5/pgxpool.(*Pool).Exec"
+    }
+   ]
+  },
+  {
+   "id": "tech:SQL",
+   "name": "SQL",
+   "kind": "database",
+   "detail": "setup",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 21,
+     "detail": "setup · database/sql.Open"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/services/cmd/api.main",
+   "target": "tech:SQL",
+   "label": "setup",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.main",
+     "name": "cmd/api.main",
+     "file": "cmd/api/main.go",
+     "line": 21,
+     "detail": "setup · database/sql.Open"
+    }
+   ]
+  },
+  {
+   "source": "example.com/services/cmd/api.main",
+   "target": "tech:PostgreSQL",
+   "label": "execute",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.place",
+     "name": "cmd/api.place",
+     "file": "cmd/api/main.go",
+     "line": 26,
+     "detail": "execute · github.com/jackc/pgx/v5/pgxpool.(*Pool).Exec"
+    }
+   ]
+  },
+  {
+   "source": "example.com/services/cmd/api.main",
+   "target": "tech:Kafka",
+   "label": "publish",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.place",
+     "name": "cmd/api.place",
+     "file": "cmd/api/main.go",
+     "line": 27,
+     "detail": "publish · github.com/segmentio/kafka-go.(*Writer).WriteMessages"
+    }
+   ]
+  },
+  {
+   "source": "example.com/services/cmd/api.main",
+   "target": "tech:Redis",
+   "label": "read",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/api.get",
+     "name": "cmd/api.get",
+     "file": "cmd/api/main.go",
+     "line": 29,
+     "detail": "read · github.com/redis/go-redis/v9.cmdable.Get"
+    }
+   ]
+  },
+  {
+   "source": "example.com/services/cmd/worker.main",
+   "target": "tech:Kafka",
+   "label": "consume",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 10,
+     "detail": "consume · github.com/segmentio/kafka-go.(*Reader).ReadMessage"
+    }
+   ]
+  },
+  {
+   "source": "example.com/services/cmd/worker.main",
+   "target": "tech:Redis",
+   "label": "write",
+   "evidence": [
+    {
+     "id": "example.com/services/cmd/worker.main",
+     "name": "cmd/worker.main",
+     "file": "cmd/worker/main.go",
+     "line": 11,
+     "detail": "write · github.com/redis/go-redis/v9.cmdable.Set"
+    }
+   ]
+  }
+ ],
+ "omitted": 0,
+ "moreLinks": 0
+}

@@ -49,7 +49,9 @@ func cmdMCP(args []string, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if addr != "" {
-		startViewer(ctx, idx, addr, log)
+		viewer := viz.New(idx)
+		s.Snapshot = viewer.Snapshot
+		startViewer(ctx, idx, addr, log, viewer)
 	}
 	if err := s.Run(ctx, &mcp.StdioTransport{}); err != nil && ctx.Err() == nil {
 		log.Error("mcp server stopped", "err", err)
@@ -63,16 +65,17 @@ func cmdMCP(args []string, stderr io.Writer) int {
 // session on the same machine), the agent keeps its tools and only the
 // viewer is missing, with a warning on stderr. The viewer stops with the
 // MCP server, so no process is left holding the port.
-func startViewer(ctx context.Context, idx *live.Index, addr string, log *slog.Logger) net.Addr {
+func startViewer(ctx context.Context, idx *live.Index, addr string, log *slog.Logger, viewer *viz.Server) net.Addr {
 	l, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Warn("viewer disabled; the MCP tools still work", "err", err)
 		return nil
 	}
 	idx.Lens().Enable()
+	viewer.EnableSnapshots(l.Addr().String())
 	log.Info("viewer with agent lens on http://" + l.Addr().String() + "/")
 	go func() {
-		if err := viz.New(idx).Serve(ctx, l); err != nil {
+		if err := viewer.Serve(ctx, l); err != nil {
 			log.Warn("viewer stopped", "err", err)
 		}
 	}()

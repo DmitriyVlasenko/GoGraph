@@ -1,0 +1,6 @@
+Viewer unavailable.
+example.com/fixture overview example.com/fixture/cmd/demo.main rev 1 · 0 hidden branches, 0 possible hidden, 0 folded, 0 filtered, 0 cards/0 links omitted
+1 cmd/demo · component Entry package [source] cmd/demo/main.go:10 cmd/demo/hooks.go:10
+2 shapes · component Package [source] shapes/registry.go:12 shapes/square.go:15
+3 cmd/demo → shapes · calls [source] cmd/demo/main.go:12 cmd/demo/main.go:14
+4 cmd/demo → shapes · calls [possible dyn] cmd/demo/main.go:18 cmd/demo/main.go:18

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gograph — Live Agent A/B Benchmark (Grok 4.7)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #151b23;
+    --panel2: #1b2330;
+    --border: #263040;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --red: #f85149;
+    --amber: #e3b341;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 var(--sans);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+  .badge {
+    display: inline-block;
+    font: 600 11px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--green);
+    background: rgba(63, 185, 80, 0.12);
+    border: 1px solid rgba(63, 185, 80, 0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+  .sub { margin: 0; color: var(--muted); max-width: 820px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 24px 0 28px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .kpi .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .val { font: 700 28px/1.2 var(--mono); margin: 6px 0 4px; }
+  .kpi .hint { font-size: 13px; color: var(--muted); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+  .c-green { color: var(--green); }
+  .c-blue { color: var(--blue); }
+
+  .callout {
+    background: linear-gradient(135deg, rgba(63, 185, 80, 0.09), rgba(227, 179, 65, 0.08));
+    border: 1px solid rgba(63, 185, 80, 0.35);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 24px 0 32px;
+  }
+  .callout h2 { margin: 0 0 10px; font-size: 18px; color: #7ee787; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section h2 { margin: 0; font-size: 18px; }
+  .tabs { display: flex; gap: 6px; }
+  button.tab {
+    background: var(--panel2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 12px;
+    font: 600 12px var(--sans);
+    cursor: pointer;
+  }
+  button.tab.active {
+    color: var(--text);
+    border-color: var(--blue);
+    background: rgba(88, 166, 255, 0.14);
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+  }
+  .bar-row:hover { background: rgba(255,255,255,0.02); }
+  .bar-row.selected { background: rgba(88, 166, 255, 0.08); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+  .bar-label { font: 600 13px var(--mono); }
+  .bar-label small { display: block; font-weight: 400; color: var(--muted); font-family: var(--sans); }
+  .bars { display: grid; gap: 5px; }
+  .bar-track { display: flex; align-items: center; gap: 8px; }
+  .bar-fill { height: 14px; border-radius: 4px; min-width: 3px; transition: width 0.25s ease; }
+  .bar-num { font: 600 12px var(--mono); white-space: nowrap; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+  @media (max-width: 820px) {
+    .bar-row { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 14px; }
+  pre {
+    margin: 0;
+    background: #0a0e14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font: 12px/1.45 var(--mono);
+    color: #c9d1d9;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .pill {
+    display: inline-block;
+    font: 600 11px var(--mono);
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin: 2px 4px 2px 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+  }
+  .charts-img { display: grid; gap: 18px; }
+  .charts-img img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">M5 Live Agent A/B · Grok 4.7 · 6/6 Correct Both Arms</div>
+    <h1>Go Code Graph vs. Grep + Read — Real Agent Token Savings</h1>
+    <p class="sub">
+      Paired isolated runs on <code>testdata/fixture</code>, <code>golang.org/x/mod</code>, and <code>golang.org/x/tools</code> (335 packages).
+      Measured with <code>o200k_base</code> over every tool output ingested into the model's context window.
+    </p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="lbl">Baseline (Read + Grep + Glob)</div>
+      <div class="val c-red">170,461</div>
+      <div class="hint">120 tool calls · 49 turns · 6/6 correct</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Graph (Grok 4.7 actual)</div>
+      <div class="val c-amber">12,168</div>
+      <div class="hint">46 calls · <b>14.0× less (−92.9%)</b> · 6/6 correct</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Graph (1st call alone)</div>
+      <div class="val c-green">826</div>
+      <div class="hint">6 calls · <b>206× less (−99.5%)</b> · 6/6 already complete</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Self-Verification Overhead</div>
+      <div class="val c-blue">93.2%</div>
+      <div class="hint">40 extra calls (+11,342 tok) double-checking exact answers</div>
+    </div>
+  </section>
+
+  <section class="callout">
+    <h2>Key Insight: Grok 4.7 Had the Exact Answer in 826 Tokens — Then Double-Checked Itself</h2>
+    <p>
+      In <b>6 out of 6 tasks</b>, the very first <code>gograph</code> call already returned the <b>100% complete, compiler-verified answer</b> (826 tokens total).
+      Yet Grok 4.7 made <b>40 extra verification calls</b> (opening <code>symbol source=true</code> on all 6 structs of <code>modfile.Expr</code>, running 5 extra <code>Grep</code> checks on <code>analysis.Fact</code>, re-checking <code>impact</code> with <code>refs</code>/<code>trace</code>/<code>Read</code>), turning 826 tokens into 12,168.
+    </p>
+    <p>
+      <b>What this means for smaller / context-limited models:</b> Less capable models that do <i>not</i> run multi-turn skeptical self-verification loops will accept the compiler-backed answer on call #1 — saving up to <b>~200×</b> on context window while avoiding the 12–32 grep+read chains where smaller models typically lose track of pointer receivers, embedded structs, or <code>*_test</code> packages.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Interactive Per-Task Comparison (click any row to inspect call #1 vs. self-checks)</h2>
+      <div class="tabs">
+        <button class="tab active" id="btn-log">Log scale</button>
+        <button class="tab" id="btn-lin">Linear scale</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--red)"></span>Baseline (Read+Grep+Glob)</span>
+      <span><span class="dot" style="background:var(--amber)"></span>Graph actual (Grok 4.7 w/ self-checks)</span>
+      <span><span class="dot" style="background:var(--green)"></span>Graph 1st call alone (100% complete answer)</span>
+    </div>
+    <div id="bars"></div>
+    <div id="detail"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Static Charts (PNG / SVG in this folder)</h2>
+    </div>
+    <div class="charts-img">
+      <img src="tokens-comparison.png" alt="Tool-output tokens comparison">
+      <img src="verification-tax.png" alt="Tool calls and self-verification breakdown">
+    </div>
+  </section>
+
+  <footer>
+    Data source: <code>docs/ab-benchmark/results.json</code>. Methodology note: counts <code>o200k_base</code> tokens across all tool outputs ingested into model context. Full prompt/cache billing and MCP schema overhead (~930 tokens/turn, cached after turn 1) are outside this tool-output metric.
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: "fixture_trace",
+    label: "fixture: trace cmd/demo.smaller",
+    sub: "Dynamic [dyn] func-value call vs [ref] non-call reference",
+    bTok: 3443, bCalls: 15, gTok: 330, gCalls: 4, fTok: 48,
+    firstCmd: "trace name=cmd/demo.smaller direction=in depth=1 tests=true",
+    firstOut: "callers of cmd/demo.smaller (depth 1)\ncmd/demo.smaller\n  cmd/demo.pick  cmd/demo/values.go:7 [dyn]\n  cmd/demo.smallest  cmd/demo/values.go:18 [ref]",
+    extras: ["refs (invalid tests=true param -> schema error)", "Grep (+137 tok)", "Read (+131 tok)"]
+  },
+  {
+    id: "mod_implements",
+    label: "x/mod: implements modfile.Expr",
+    sub: "Embedded Comments + pointer-only *T receivers",
+    bTok: 20813, bCalls: 17, gTok: 1819, gCalls: 13, fTok: 99,
+    firstCmd: "implements name=modfile.Expr",
+    firstOut: "interface modfile.Expr  modfile/read.go:40: 6 implementations\n  *modfile.CommentBlock  modfile/read.go:261\n  *modfile.FileSyntax  modfile/read.go:77\n  *modfile.LParen  modfile/read.go:304\n  *modfile.Line  modfile/read.go:271\n  *modfile.LineBlock  modfile/read.go:289\n  *modfile.RParen  modfile/read.go:315",
+    extras: ["symbol source=true on Expr + all 6 structs + Comments (8 calls)", "search Expr, Span, Comment (3 calls)", "overview (1 call)"]
+  },
+  {
+    id: "tools_impact",
+    label: "x/tools: impact vta.CallGraph",
+    sub: "2-hop blast radius across 335 pkgs (direct, transitive, tests, benchmarks)",
+    bTok: 19786, bCalls: 22, gTok: 5318, gCalls: 8, fTok: 167,
+    firstCmd: "impact names=go/callgraph/vta.CallGraph depth=2",
+    firstOut: "impact of go/callgraph/vta.CallGraph (depth 2)\ndirect (1): cmd/callgraph.doCallgraph\ntransitive (1): cmd/callgraph.main\npackages: cmd/callgraph\ntests to run (10): cmd/callgraph.TestCallgraph, go/callgraph/vta.TestVTACallGraph, go/callgraph/vta.TestVTACallGraphGenerics, go/callgraph/vta.TestVTAPanicMissingDefinitions, go/callgraph/vta.TestVTAProgVsFuncSet, go/callgraph_test.BenchmarkVTA, go/callgraph_test.BenchmarkVTA2, go/callgraph_test.BenchmarkVTA3, go/callgraph_test.BenchmarkVTAAlt, go/callgraph_test.BenchmarkVTAAlt2",
+    extras: ["symbol + trace + refs + search CallGraph (507 matches)", "Grep (+2,339 tok)", "Read (+1,134 tok)"]
+  },
+  {
+    id: "tools_implements",
+    label: "x/tools: implements analysis.Fact",
+    sub: "13 concrete *T implementers across 335 pkgs incl. *_test",
+    bTok: 58696, bCalls: 32, gTok: 2406, gCalls: 8, fTok: 362,
+    firstCmd: "implements name=analysis.Fact",
+    firstOut: "interface go/analysis.Fact  go/analysis/analysis.go:250: 13 implementations\n  *go/analysis/passes/ctrlflow.noReturn ...\n  *go/analysis/passes/findcall.foundFact ...\n  *go/analysis/passes/inline.goFixInlineAliasFact ...\n  ... (+10 more, incl. 4 [test] types in *_test packages)",
+    extras: ["symbol analysis.Fact", "search AFact (14 matches)", "5 Grep calls (+1,467 tok) verifying tests were not skipped"]
+  },
+  {
+    id: "mod_impact",
+    label: "x/mod: impact semver.Prerelease",
+    sub: "2-hop blast radius across semver + module + tests",
+    bTok: 20945, bCalls: 22, gTok: 1359, gCalls: 6, fTok: 71,
+    firstCmd: "impact names=semver.Prerelease depth=2",
+    firstOut: "impact of semver.Prerelease (depth 2)\ndirect (2): module.PseudoVersion, module.PseudoVersionBase\ntransitive (1): module.ZeroPseudoVersion\npackages: module\ntests to run (4): module.TestInvalidPseudoVersionBase, module.TestPseudoVersion, module.TestPseudoVersionBase, semver.TestPrerelease",
+    extras: ["symbol + refs + trace depth=2", "refs & trace on PseudoVersion and PseudoVersionBase", "search Prerelease + package semver + package module"]
+  },
+  {
+    id: "tools_trace",
+    label: "x/tools: trace ssa.WriteFunction",
+    sub: "Direct callers across 335 pkgs incl. external go/ssa_test",
+    bTok: 46778, bCalls: 12, gTok: 936, gCalls: 7, fTok: 79,
+    firstCmd: "trace name=go/ssa.WriteFunction direction=in depth=1 tests=true",
+    firstOut: "callers of go/ssa.WriteFunction (depth 1)\ngo/ssa.WriteFunction\n  go/ssa.(*Function).WriteTo  go/ssa/func.go:610\n  go/ssa.(*sanity).checkFunction  go/ssa/sanity.go:523\n  go/ssa_test.logFunction  go/ssa/builder_generic_test.go:849 [test]",
+    extras: ["refs (2×)", "symbol", "trace depth=2", "search WriteFunction"]
+  }
+];
+
+let scale = "log";
+let selected = 1;
+const maxVal = Math.max(...DATA.map(d => d.bTok));
+
+function pct(v) {
+  if (scale === "lin") return Math.max(1.2, (v / maxVal) * 78);
+  const lo = Math.log10(30), hi = Math.log10(maxVal * 1.15);
+  return Math.max(2, ((Math.log10(Math.max(v, 30)) - lo) / (hi - lo)) * 78);
+}
+
+function render() {
+  const el = document.getElementById("bars");
+  el.innerHTML = "";
+  DATA.forEach((d, i) => {
+    const row = document.createElement("div");
+    row.className = "bar-row" + (i === selected ? " selected" : "");
+    row.onclick = () => { selected = i; render(); };
+    const rAct = (d.bTok / d.gTok).toFixed(1);
+    const rFirst = Math.round(d.bTok / d.fTok);
+    row.innerHTML = `
+      <div class="bar-label">${d.label}<small>${d.sub}</small></div>
+      <div class="bars">
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct(d.bTok)}%;background:var(--red)"></div>
+          <span class="bar-num c-red">${d.bTok.toLocaleString()} tok (${d.bCalls} calls)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct(d.gTok)}%;background:var(--amber)"></div>
+          <span class="bar-num c-amber">${d.gTok.toLocaleString()} tok (${d.gCalls} calls · ${rAct}× less)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct(d.fTok)}%;background:var(--green)"></div>
+          <span class="bar-num c-green">${d.fTok.toLocaleString()} tok (1st call · ${rFirst}× less)</span>
+        </div>
+      </div>`;
+    el.appendChild(row);
+  });
+
+  const d = DATA[selected];
+  document.getElementById("detail").innerHTML = `
+    <div class="detail-grid">
+      <div class="card">
+        <h3 class="c-green">Call #1 — Complete Answer in ${d.fTok} tokens</h3>
+        <div style="margin-bottom:8px;font:12px var(--mono);color:var(--muted)">$ gograph call ${d.firstCmd}</div>
+        <pre>${d.firstOut.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>
+      </div>
+      <div class="card">
+        <h3 class="c-amber">Why Grok 4.7 Spent +${(d.gTok - d.fTok).toLocaleString()} Extra Tokens (${d.gCalls - 1} Self-Checks)</h3>
+        <div style="margin-bottom:10px">
+          ${d.extras.map(x => `<span class="pill">${x}</span>`).join("")}
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:13.5px">
+          Baseline needed <b>${d.bCalls} tool calls</b> and <b>${d.bTok.toLocaleString()} tokens</b> to reconstruct the exact same answer.
+          A smaller model that trusts call #1 saves <b>${(100*(1 - d.fTok/d.bTok)).toFixed(1)}%</b> of tool-output context on this task alone.
+        </p>
+      </div>
+    </div>`;
+}
+
+document.getElementById("btn-log").onclick = () => {
+  scale = "log";
+  document.getElementById("btn-log").classList.add("active");
+  document.getElementById("btn-lin").classList.remove("active");
+  render();
+};
+document.getElementById("btn-lin").onclick = () => {
+  scale = "lin";
+  document.getElementById("btn-lin").classList.add("active");
+  document.getElementById("btn-log").classList.remove("active");
+  render();
+};
+render();
+</script>
+</body>
+</html>

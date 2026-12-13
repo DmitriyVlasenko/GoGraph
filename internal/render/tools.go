@@ -477,7 +477,42 @@ func overviewByDirectory(e *query.Engine, w *Writer, o query.Overview) {
 // Impact renders a blast radius.
 func Impact(e *query.Engine, r query.Impact) string {
 	w := NewWriter(BudgetImpact)
+	w.MoreHint("lower depth, or pass fewer names")
 	w.Line("impact of %s (depth %d)", joinCap(e, r.Targets, 8, e.Name), r.Depth)
+	impactBody(w, e, r)
+	return w.String()
+}
+
+// ImpactDiff renders the blast radius of a working tree's changes since
+// base: the changed declarations, the impact of those, then what the diff
+// held that maps to no declaration. The Writer drops lines from the end, so
+// the impact comes before those notes. r is unused when c has no targets.
+func ImpactDiff(e *query.Engine, base, commit string, c query.Changes, r query.Impact) string {
+	w := NewWriter(BudgetImpact)
+	w.MoreHint("lower depth, or pass names from the changed list")
+	w.Line("impact of changes since %s (%s), depth %d: %s", base, commit, r.Depth, plural(c.Files, "Go file"))
+	if len(c.Targets) > 0 {
+		w.Line("changed (%d): %s", len(c.Targets), joinCap(e, c.Targets, 15, e.Name))
+		impactBody(w, e, r)
+	} else {
+		w.Line("changed: no declarations")
+	}
+	paths := func(label string, ps []string) {
+		if len(ps) > 0 {
+			w.Line("%s (%d): %s", label, len(ps), joinStrings(ps, 5))
+		}
+	}
+	paths("outside declarations", c.Outside)
+	paths("deleted files", c.Deleted)
+	paths("not in the graph", c.Unindexed)
+	if c.Other > 0 {
+		w.Line("not Go: %s", plural(c.Other, "file"))
+	}
+	return w.String()
+}
+
+// impactBody writes the hits, packages and tests of r.
+func impactBody(w *Writer, e *query.Engine, r query.Impact) {
 	hits := func(label string, hs []query.Hit) {
 		if len(hs) == 0 {
 			w.Line("%s: none", label)
@@ -509,7 +544,6 @@ func Impact(e *query.Engine, r query.Impact) string {
 	if len(r.TestCode) > 0 {
 		w.Line("test helpers (%d): %s", len(r.TestCode), joinCap(e, r.TestCode, 10, e.Name))
 	}
-	return w.String()
 }
 
 // ---- helpers ---------------------------------------------------------------
@@ -586,6 +620,15 @@ func joinCap(e *query.Engine, ids []graph.NodeID, n int, name func(graph.NodeID)
 		parts = append(parts, fmt.Sprintf("+%d more", len(ids)-n))
 	}
 	return strings.Join(parts, ", ")
+}
+
+// joinStrings joins the first n items and counts the rest.
+func joinStrings(items []string, n int) string {
+	s := strings.Join(items[:min(len(items), n)], ", ")
+	if len(items) > n {
+		s += fmt.Sprintf(", +%d more", len(items)-n)
+	}
+	return s
 }
 
 // joinLinks renders implements links. FlagPointer means only *T implements

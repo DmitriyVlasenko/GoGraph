@@ -20,6 +20,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"gograph/internal/live"
+	"gograph/internal/viz"
 )
 
 // TestMCPOverStdio runs the real binary as an MCP server, the way an agent
@@ -116,6 +117,10 @@ func TestMCPWithViewer(t *testing.T) {
 	if base == "" {
 		t.Fatalf("no viewer address on stderr:\n%s", stderr.String())
 	}
+	result, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "architecture_snapshot", Arguments: map[string]any{"view": "overview", "image": false}})
+	if err != nil || len(result.Content) != 1 || !strings.Contains(result.Content[0].(*mcp.TextContent).Text, "No connected board") {
+		t.Fatalf("snapshot fallback %v %v", result, err)
+	}
 	req, _ := http.NewRequestWithContext(ctx, "GET", base+"/api/events", nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil || resp.StatusCode != 200 {
@@ -161,7 +166,7 @@ func TestViewerFailsOpen(t *testing.T) {
 	var logs strings.Builder
 	log := slog.New(slog.NewTextHandler(&logs, nil))
 	idx := live.New("../../testdata/fixture", t.TempDir(), slog.New(slog.NewTextHandler(io.Discard, nil)))
-	if got := startViewer(context.Background(), idx, l.Addr().String(), log); got != nil {
+	if got := startViewer(context.Background(), idx, l.Addr().String(), log, viz.New(idx)); got != nil {
 		t.Fatalf("startViewer on a taken port = %v, want nil", got)
 	}
 	if !strings.Contains(logs.String(), "viewer disabled; the MCP tools still work") {

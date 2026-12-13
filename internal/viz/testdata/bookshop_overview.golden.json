@@ -1,0 +1,293 @@
+{
+ "mode": "overview",
+ "revision": 1,
+ "programs": 1,
+ "routes": [
+  {
+   "id": "route:example.com/bookshop/cmd/bookshop.main:example.com/bookshop/httpapi.NewServer:httpapi/server.go:27:GET /books",
+   "name": "GET /books",
+   "kind": "route",
+   "service": "example.com/bookshop/cmd/bookshop.main",
+   "location": "httpapi/server.go:27"
+  },
+  {
+   "id": "route:example.com/bookshop/cmd/bookshop.main:example.com/bookshop/httpapi.NewServer:httpapi/server.go:28:POST /orders",
+   "name": "POST /orders",
+   "kind": "route",
+   "service": "example.com/bookshop/cmd/bookshop.main",
+   "location": "httpapi/server.go:28"
+  }
+ ],
+ "routeCount": 2,
+ "possible": 5,
+ "startup": 9,
+ "module": "example.com/bookshop",
+ "service": "example.com/bookshop/cmd/bookshop.main",
+ "nodes": [
+  {
+   "routes": 2,
+   "package": "example.com/bookshop/httpapi",
+   "id": "example.com/bookshop/httpapi",
+   "name": "httpapi",
+   "kind": "component",
+   "detail": "HTTP · 2 routes",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/httpapi.(*Server).handleListBooks",
+     "name": "httpapi.(*Server).handleListBooks",
+     "file": "httpapi/server.go",
+     "line": 37,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/httpapi.(*Server).handlePlaceOrder",
+     "name": "httpapi.(*Server).handlePlaceOrder",
+     "file": "httpapi/server.go",
+     "line": 46,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/httpapi.writeError",
+     "name": "httpapi.writeError",
+     "file": "httpapi/server.go",
+     "line": 61,
+     "detail": "func"
+    },
+    {
+     "id": "example.com/bookshop/httpapi.writeJSON",
+     "name": "httpapi.writeJSON",
+     "file": "httpapi/server.go",
+     "line": 73,
+     "detail": "func"
+    }
+   ],
+   "packages": [
+    "httpapi"
+   ]
+  },
+  {
+   "package": "example.com/bookshop/store",
+   "id": "example.com/bookshop/store",
+   "name": "store",
+   "kind": "component",
+   "detail": "Repository",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/store.Repository.List",
+     "name": "store.Repository.List",
+     "file": "store/store.go",
+     "line": 14,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/store/cached.(*Cached).List",
+     "name": "store/cached.(*Cached).List",
+     "file": "store/cached/cached.go",
+     "line": 47,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/store/memory.(*Memory).List",
+     "name": "store/memory.(*Memory).List",
+     "file": "store/memory/memory.go",
+     "line": 47,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/store.Repository.Get",
+     "name": "store.Repository.Get",
+     "file": "store/store.go",
+     "line": 12,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/store.Repository.Save",
+     "name": "store.Repository.Save",
+     "file": "store/store.go",
+     "line": 13,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/store/cached.(*Cached).Get",
+     "name": "store/cached.(*Cached).Get",
+     "file": "store/cached/cached.go",
+     "line": 24,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/store/cached.(*Cached).Save",
+     "name": "store/cached.(*Cached).Save",
+     "file": "store/cached/cached.go",
+     "line": 37,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/store/memory.(*Memory).Get",
+     "name": "store/memory.(*Memory).Get",
+     "file": "store/memory/memory.go",
+     "line": 28,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/store/memory.(*Memory).Save",
+     "name": "store/memory.(*Memory).Save",
+     "file": "store/memory/memory.go",
+     "line": 39,
+     "detail": "method · possible dyn"
+    }
+   ],
+   "packages": [
+    "store",
+    "store/cached",
+    "store/memory"
+   ]
+  },
+  {
+   "package": "example.com/bookshop/catalog",
+   "id": "example.com/bookshop/catalog",
+   "name": "catalog",
+   "kind": "component",
+   "detail": "Book.Price",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/catalog.(*OutOfStockError).Error",
+     "name": "catalog.(*OutOfStockError).Error",
+     "file": "catalog/book.go",
+     "line": 37,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/catalog.Book.Price",
+     "name": "catalog.Book.Price",
+     "file": "catalog/book.go",
+     "line": 25,
+     "detail": "method"
+    }
+   ],
+   "packages": [
+    "catalog"
+   ]
+  },
+  {
+   "package": "example.com/bookshop/orders",
+   "id": "example.com/bookshop/orders",
+   "name": "orders",
+   "kind": "component",
+   "detail": "PlaceOrder",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/orders.(*Service).PlaceOrder",
+     "name": "orders.(*Service).PlaceOrder",
+     "file": "orders/orders.go",
+     "line": 41,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/orders.(*Service).notifyAsync",
+     "name": "orders.(*Service).notifyAsync",
+     "file": "orders/orders.go",
+     "line": 68,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/orders.Notifier.Notify",
+     "name": "orders.Notifier.Notify",
+     "file": "orders/orders.go",
+     "line": 25,
+     "detail": "method"
+    },
+    {
+     "id": "example.com/bookshop/orders.MultiNotifier.Notify",
+     "name": "orders.MultiNotifier.Notify",
+     "file": "orders/notify.go",
+     "line": 34,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/orders.(*EmailNotifier).Notify",
+     "name": "orders.(*EmailNotifier).Notify",
+     "file": "orders/notify.go",
+     "line": 26,
+     "detail": "method · possible dyn"
+    },
+    {
+     "id": "example.com/bookshop/orders.LogNotifier.Notify",
+     "name": "orders.LogNotifier.Notify",
+     "file": "orders/notify.go",
+     "line": 14,
+     "detail": "method · possible dyn"
+    }
+   ],
+   "packages": [
+    "orders"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "source": "example.com/bookshop/httpapi",
+   "target": "example.com/bookshop/store",
+   "label": "calls",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/httpapi.(*Server).handleListBooks",
+     "name": "httpapi.(*Server).handleListBooks",
+     "file": "httpapi/server.go",
+     "line": 38,
+     "detail": "→ store.Repository.List"
+    }
+   ]
+  },
+  {
+   "source": "example.com/bookshop/httpapi",
+   "target": "example.com/bookshop/orders",
+   "label": "calls",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/httpapi.(*Server).handlePlaceOrder",
+     "name": "httpapi.(*Server).handlePlaceOrder",
+     "file": "httpapi/server.go",
+     "line": 52,
+     "detail": "→ orders.(*Service).PlaceOrder"
+    }
+   ]
+  },
+  {
+   "source": "example.com/bookshop/orders",
+   "target": "example.com/bookshop/store",
+   "label": "calls",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/orders.(*Service).PlaceOrder",
+     "name": "orders.(*Service).PlaceOrder",
+     "file": "orders/orders.go",
+     "line": 45,
+     "detail": "→ store.Repository.Get"
+    },
+    {
+     "id": "example.com/bookshop/orders.(*Service).PlaceOrder",
+     "name": "orders.(*Service).PlaceOrder",
+     "file": "orders/orders.go",
+     "line": 53,
+     "detail": "→ store.Repository.Save"
+    }
+   ]
+  },
+  {
+   "source": "example.com/bookshop/orders",
+   "target": "example.com/bookshop/catalog",
+   "label": "calls",
+   "evidence": [
+    {
+     "id": "example.com/bookshop/orders.(*Service).PlaceOrder",
+     "name": "orders.(*Service).PlaceOrder",
+     "file": "orders/orders.go",
+     "line": 61,
+     "detail": "→ catalog.Book.Price"
+    }
+   ]
+  }
+ ],
+ "omitted": 0,
+ "moreLinks": 0
+}

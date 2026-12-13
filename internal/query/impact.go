@@ -37,11 +37,9 @@ type Impact struct {
 // callers through an interface count ([iface]) where VTA did not resolve the
 // call site; resolved sites reach the method through [dyn] calls edges. A
 // changed interface method directly affects every method implementing it.
+// A target that is itself a test function is listed among the tests to run.
 func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
-	if depth <= 0 {
-		depth = 3
-	}
-	depth = min(depth, 5)
+	depth = ImpactDepth(depth)
 	r := Impact{Targets: targets, Depth: depth}
 	dist := map[graph.NodeID]int{}
 	// How sure a hit is: proven (static edges only), dyn (a [dyn] edge on
@@ -127,6 +125,10 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	pkgs := map[string]bool{}
 	for id, d := range dist {
 		n := e.Node(id)
+		if d == 0 && isTestFunc(n) {
+			r.Tests = append(r.Tests, id) // a changed test is a test to run
+			continue
+		}
 		if d == 0 || n.Kind == graph.KindPackage {
 			if d > 0 {
 				pkgs[e.PkgName(n.QName)] = true
@@ -164,6 +166,15 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 	}
 	slices.Sort(r.Packages)
 	return r
+}
+
+// ImpactDepth returns the depth Impact walks for a requested one: 1..5,
+// 3 when unset.
+func ImpactDepth(depth int) int {
+	if depth <= 0 {
+		return 3
+	}
+	return min(depth, 5)
 }
 
 // isTestFunc reports whether n is a function the go test tool runs:

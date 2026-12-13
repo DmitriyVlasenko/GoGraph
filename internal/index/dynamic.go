@@ -89,10 +89,10 @@ func (b *builder) siteAt(pos token.Pos) (site, bool) {
 	return s, len(s.owners) > 0
 }
 
-// DynamicStats describes the dynamic-call pass.
+// DynamicStats counts dynamic edges and reports a skipped SSA/VTA pass.
 type DynamicStats struct {
 	Edges int    // dynamic calls edges added
-	Err   string // why the pass was skipped, if it was; the static graph is kept
+	Err   string // why SSA/VTA was skipped; the remaining graph is kept
 }
 
 // dynEdge is a resolved dynamic call before it is added to the graph.
@@ -111,12 +111,12 @@ type dynEdge struct {
 func (b *builder) dynamic(all []*packages.Package) (st DynamicStats) {
 	defer func() {
 		if r := recover(); r != nil {
-			st = DynamicStats{Err: fmt.Sprintf("dynamic calls skipped: %v", r)}
+			st = DynamicStats{Err: fmt.Sprintf("SSA/VTA calls skipped: %v", r)}
 		}
 	}()
 	prog := b.ssaProgram(all)
 	if err := buildAll(prog); err != nil {
-		return DynamicStats{Err: "dynamic calls skipped: " + err.Error()}
+		return DynamicStats{Err: "SSA/VTA calls skipped: " + err.Error()}
 	}
 	// SSA has dropped its own references to the type info; drop ours too,
 	// so that VTA does not run with every package's types.Info still live.

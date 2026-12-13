@@ -9,10 +9,13 @@
   const $ = (id) => document.getElementById(id);
   const canvas = $('gl');
   const gl = canvas.getContext('webgl', { antialias: true, alpha: false, premultipliedAlpha: false });
-  if (!gl) {
-    fatal('WebGL is not available in this browser, so the 3D view cannot be drawn. The MCP tools and the JSON API at /api/graph still work.');
-    return;
-  }
+  let architecture = false;
+  const preference = (value) => {
+    try {
+      if (value !== undefined) localStorage.setItem('gograph.follow', value ? '1' : '0');
+      return localStorage.getItem('gograph.follow') === '1';
+    } catch { return false; }
+  };
 
   // ---------------------------------------------------------------- palette
   const EDGE = {
@@ -75,6 +78,7 @@
 
   // ---------------------------------------------------------------- shaders
   function program(vs, fs) {
+    if (!gl) return null;
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
       const s = gl.createShader(type);
@@ -122,10 +126,10 @@
       if (vDash > 0.5 && fract(vT / 7.0) > 0.5) discard;
       gl_FragColor = vec4(vColor.rgb * vColor.a, 1.0);
     }`);
-  const loc = (p, names) => Object.fromEntries(names.map((n) => [n, n[0] === 'a' ? gl.getAttribLocation(p, n) : gl.getUniformLocation(p, n)]));
+  const loc = (p, names) => p && Object.fromEntries(names.map((n) => [n, n[0] === 'a' ? gl.getAttribLocation(p, n) : gl.getUniformLocation(p, n)]));
   const PL = loc(pointProg, ['aPos', 'aColor', 'aSize', 'aShape', 'aAlpha', 'uView', 'uProj', 'uScale']);
   const LL = loc(lineProg, ['aPos', 'aColor', 'aT', 'aDash', 'uView', 'uProj']);
-  const pointBuf = gl.createBuffer(), lineBuf = gl.createBuffer(), partBuf = gl.createBuffer(), haloBuf = gl.createBuffer();
+  const pointBuf = gl?.createBuffer(), lineBuf = gl?.createBuffer(), partBuf = gl?.createBuffer(), haloBuf = gl?.createBuffer();
 
   // ------------------------------------------------------------------ state
   const S = {
@@ -140,7 +144,7 @@
     on: false, calls: 0, tokens: 0, feed: [], last: 0, ripples: [],
     hot: new Map(),    // node id -> {t, s}: when the agent touched it, and how strongly
     pkgHot: new Map(), // package display path -> {t, s}: lights packages in the galaxy
-    follow: localStorage.getItem('gograph.follow') === '1', followAt: 0,
+    follow: preference(), followAt: 0,
   };
   let proj = null, view = null, uScale = 1;
 
@@ -156,14 +160,15 @@
       setView(await api('/api/graph?view=packages'), null, keepCamera);
     } catch (e) { toast(e.message); }
   }
-  async function openPackage(pkg, focusId, keepCamera) {
+  async function openPackage(pkg, focusId, keepCamera, line) {
     try {
       setView(await api('/api/graph?view=symbols&pkg=' + encodeURIComponent(pkg)), pkg, keepCamera);
-      S.pendingFocus = focusId || null;
+      S.pendingFocus = focusId ? {id:focusId, line} : null;
     } catch (e) { toast(e.message); }
   }
 
   function setView(v, pkg, keepCamera) {
+    S.pendingFocus = null;
     const old = new Map(S.nodes.map((n, i) => [n.id, [S.pos[3 * i], S.pos[3 * i + 1], S.pos[3 * i + 2]]]));
     S.view = v; S.pkg = pkg; S.nodes = v.nodes; S.byId = new Map(v.nodes.map((n, i) => [n.id, i]));
     S.byName = new Map(v.nodes.map((n, i) => [n.name, i]));
@@ -460,15 +465,18 @@
 
   // ------------------------------------------------------------------- loop
   function frame(time) {
+    if (architecture) return;
     if (S.alpha > 0.005) {
       const steps = S.nodes.length > 1200 ? 1 : S.nodes.length > 400 ? 2 : 3;
       for (let s = 0; s < steps; s++) tick();
       if (S.fitAt >= 0 && S.ticks >= S.fitAt) { fit(); S.fitAt = -1; }
     }
     if (S.pendingFocus && S.ticks > 40) {
-      const i = S.byId.get(S.pendingFocus);
+      const {id,line} = S.pendingFocus;
+      const i = S.byId.get(id);
       S.pendingFocus = null;
-      if (i !== undefined) { select(i); flyTo(i); }
+      if (i !== undefined) { select(i,line); flyTo(i); }
+      else toast('Symbol outside this view');
     }
     if (cam.goal) {
       const g = cam.goal;
@@ -481,7 +489,7 @@
     heat();
     draw(time);
     labels();
-    requestAnimationFrame(frame);
+    frameID = requestAnimationFrame(frame);
   }
 
   // ------------------------------------------------------------------ input
@@ -542,6 +550,7 @@
   window.addEventListener('keydown', (e) => {
     S.lastInput = performance.now();
     if (e.key === '/' && document.activeElement !== searchEl) { e.preventDefault(); searchEl.focus(); return; }
+    if (architecture) { board.key(e); return; }
     if (e.key === 'Escape') {
       if (document.activeElement === searchEl) { searchEl.blur(); results.hidden = true; return; }
       if (S.selected >= 0) { deselect(); return; }
@@ -551,12 +560,12 @@
     if (document.activeElement === searchEl) return;
     if (e.key === 'f') fit();
   });
-  window.addEventListener('resize', () => resize());
+  window.addEventListener('resize', () => { if (!architecture) resize(); });
 
   // -------------------------------------------------------------- selection
   const panel = $('panel');
   let cardSeq = 0;
-  async function select(i) {
+  async function select(i, line) {
     S.selected = i;
     S.near = new Set();
     for (const l of S.links) { if (l.s === i) S.near.add(l.t); if (l.t === i) S.near.add(l.s); }
@@ -564,7 +573,12 @@
     showPanel(n, null);
     try {
       const c = await api('/api/node?id=' + encodeURIComponent(n.id));
-      if (seq === cardSeq) showPanel(n, c);
+      if (seq === cardSeq) {
+        showPanel(n, c);
+        if (line && line!==c.node.line) {
+          $('card').prepend('Evidence at '+c.node.file+':'+line+'\n\n');
+        }
+      }
     } catch (err) { if (seq === cardSeq) $('card').textContent = err.message; }
   }
   function deselect() {
@@ -602,12 +616,12 @@
       }
     }
   }
-  async function focusId(id) {
+  async function focusId(id, line) {
     const i = S.byId.get(id);
-    if (i !== undefined) { select(i); flyTo(i); return; }
+    if (i !== undefined) { select(i,line); flyTo(i); return; }
     try {
       const c = await api('/api/node?id=' + encodeURIComponent(id));
-      if (c.node.id && c.pkg) openPackage(c.pkg, c.node.kind === 'package' ? null : c.node.id);
+      if (c.node.id && c.pkg) openPackage(c.pkg, c.node.kind === 'package' ? null : c.node.id, false, line);
     } catch (e) { toast(e.message); }
   }
 
@@ -616,9 +630,11 @@
   let searchTimer = 0, hits = [], active = 0;
   searchEl.addEventListener('input', () => {
     clearTimeout(searchTimer);
+    if (architecture) { board.search(searchEl.value); return; }
     searchTimer = setTimeout(runSearch, 140);
   });
   searchEl.addEventListener('keydown', (e) => {
+    if (architecture) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % Math.max(hits.length, 1);
@@ -631,6 +647,7 @@
     const q = searchEl.value.trim();
     if (!q) { results.hidden = true; return; }
     try { hits = await api('/api/search?q=' + encodeURIComponent(q)); } catch { hits = []; }
+    if (architecture || searchEl.value.trim() !== q) return;
     active = 0;
     renderHits();
   }
@@ -699,7 +716,7 @@
         const s = n.focus ? 1 : 0.7;
         bump(lens.hot, n.id, t, s);
         if (n.pkg) bump(lens.pkgHot, n.pkg, t, s);
-        if (n.focus) lens.ripples.push({ n, t });
+        if (n.focus && !architecture) lens.ripples.push({ n, t });
       }
       if (lens.hot.size > 5000) {
         for (const [k, r] of lens.hot) if (t - r.t > LENS_TAU * 8) lens.hot.delete(k);
@@ -707,6 +724,7 @@
       const dot = $('lens-dot');
       dot.classList.remove('blink'); void dot.offsetWidth; dot.classList.add('blink');
       const focus = ev.nodes.find((n) => n.focus && !n.ext);
+      if (architecture) board.light(ev.nodes);
       if (lens.follow && focus) follow(focus);
     }
     renderFeed();
@@ -718,8 +736,9 @@
   // does not make the view jump from package to package.
   function follow(n) {
     const now = performance.now();
-    if (now - S.lastInput < 2500 || now - lens.followAt < 1500 || document.activeElement === searchEl) return;
+    if (now - Math.max(S.lastInput, architecture ? board.lastMove : 0) < 2500 || now - lens.followAt < 1500 || document.activeElement === searchEl) return;
     lens.followAt = now;
+    if (architecture) { board.follow(n); return; }
     const i = lensIndex(n);
     if (i !== undefined) { flyTo(i); return; }
     if (n.pkg) openPackage(n.pkg, n.name === n.pkg ? null : n.id, false); // a package's name is its pkg
@@ -754,7 +773,7 @@
       if (target) {
         li.classList.add('go');
         li.title = target.name;
-        li.onclick = () => focusId(target.id);
+        li.onclick = () => architecture ? board.follow(target) : focusId(target.id);
       }
       ol.appendChild(li);
     }
@@ -784,7 +803,7 @@
     };
     const toggle = $('follow');
     toggle.checked = lens.follow;
-    toggle.onchange = () => { lens.follow = toggle.checked; localStorage.setItem('gograph.follow', lens.follow ? '1' : '0'); };
+    toggle.onchange = () => { lens.follow = toggle.checked; preference(lens.follow); };
     setInterval(() => { if (lens.feed.length) renderFeed(); }, 1000);
   }
 
@@ -835,13 +854,56 @@
   }
   function toast(msg) { status(msg); }
   function escapeHTML(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-  function fatal(msg) { const el = document.getElementById('fatal'); el.textContent = msg; el.hidden = false; }
-
   $('close').onclick = deselect;
-  $('refresh').onclick = () => (S.pkg ? openPackage(S.pkg, null, true) : openPackages(true));
+  $('refresh').onclick = () => architecture ? board.refresh() : (S.pkg ? openPackage(S.pkg, null, true) : openPackages(true));
+  $('lens-toggle').onclick = () => {
+    const open = $('lens').classList.toggle('expanded');
+    $('lens-toggle').setAttribute('aria-expanded', String(open));
+  };
+  const placeholder = searchEl.placeholder;
+  let frameID;
+  const board = createBoard(api, gl && ((id,line) => mode(false,id,line)));
+  function mode(show,id,line) {
+    if (show === architecture) return;
+    if (!show) board.pause();
+    architecture = show;
+    document.body.classList.toggle('architecture', show);
+    $('mode-board').setAttribute('aria-pressed', String(show));
+    $('mode-graph').setAttribute('aria-pressed', String(!show));
+    $('board').hidden = !show;
+    clearTimeout(searchTimer);
+    searchEl.placeholder = show ? 'Find a card or symbol  ( / )' : placeholder;
+    searchEl.value = '';
+    results.hidden = true;
+    hits = [];
+    if (show) {
+      cancelAnimationFrame(frameID);
+      board.resume();
+    } else {
+      history.replaceState(null,'',location.pathname+location.search);
+      if (id) focusId(id,line);
+      else if (!S.view) openPackages();
+      frameID = requestAnimationFrame(frame);
+    }
+  }
+  $('mode-board').onclick = () => mode(true);
+  $('mode-graph').onclick = () => mode(false);
+  const boardURL = () => location.hash.split('?')[0]==='#architecture';
+  window.addEventListener('hashchange',()=>{
+    if (architecture && boardURL()) board.resume();
+    else mode(!gl || boardURL());
+  });
 
-  resize();
-  openPackages();
+  if (!gl) {
+    $('mode-graph').disabled = true;
+    $('mode-graph').title = 'WebGL is unavailable in this browser';
+    mode(true);
+  } else if (boardURL()) {
+    mode(true);
+  } else {
+    resize();
+    openPackages();
+    frameID = requestAnimationFrame(frame);
+  }
   connectLens();
-  requestAnimationFrame(frame);
 })();

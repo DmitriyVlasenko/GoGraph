@@ -96,6 +96,19 @@ func (x *Index) Consumer() *Consumer { return &Consumer{x: x} }
 // text are therefore never older than the files on disk (modulo recheck).
 // force rebuilds even when nothing changed.
 func (c *Consumer) Engine(ctx context.Context, force bool) (e *query.Engine, note string, err error) {
+	return c.engine(ctx, force, force)
+}
+
+// Fresh is Engine without the recheck interval: it looks at the files now,
+// and rebuilds only if something changed. Use it when an answer is matched
+// against the files as they are this moment, e.g. a git diff's line numbers.
+func (c *Consumer) Fresh(ctx context.Context) (e *query.Engine, note string, err error) {
+	return c.engine(ctx, true, false)
+}
+
+// engine checks the files when check is set or the recheck interval has
+// passed, and rebuilds when they changed or force is set.
+func (c *Consumer) engine(ctx context.Context, check, force bool) (e *query.Engine, note string, err error) {
 	x := c.x
 	select {
 	case <-x.ready:
@@ -110,7 +123,7 @@ func (c *Consumer) Engine(ctx context.Context, force bool) (e *query.Engine, not
 		// The first build failed; try again, the code may be fixed by now.
 		return c.rebuild("", 0)
 	}
-	if force || time.Since(x.checked) >= x.recheck {
+	if check || time.Since(x.checked) >= x.recheck {
 		x.checked = time.Now()
 		changed, err := store.Changed(x.meta)
 		if err == nil && (force || len(changed) > 0) {
@@ -186,4 +199,16 @@ func (x *Index) Sanitize(msg string) string {
 	msg = strings.ReplaceAll(msg, x.root+string(filepath.Separator), "")
 	msg = strings.ReplaceAll(msg, x.root, ".")
 	return filepath.ToSlash(msg)
+}
+
+// Revision identifies e within this process. A superseded engine cannot
+// certify a screenshot even if the replacement has the same module name.
+func (c *Consumer) Revision(e *query.Engine) (int, bool) {
+	x := c.x
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if e == nil || e != x.eng {
+		return 0, true
+	}
+	return x.gen, x.meta.Errors != 0
 }

@@ -1,0 +1,719 @@
+{
+  "date": "2026-12-13",
+  "model": "Grok 4.7",
+  "tokenizer": "o200k_base",
+  "methodology": "Paired isolated subagent trials (Baseline: Read/Grep/Glob only; Graph: gograph call + optional Read/Grep/Glob). Tokens count all tool outputs ingested into model context.",
+  "totals": {
+    "pairs": 6,
+    "baseline_correct": 6,
+    "graph_correct": 6,
+    "baseline_calls": 120,
+    "graph_calls": 46,
+    "graph_essential_calls": 6,
+    "graph_verification_calls": 40,
+    "baseline_tokens": 170461,
+    "graph_actual_tokens": 12168,
+    "graph_first_call_tokens": 826,
+    "graph_verification_tokens": 11342,
+    "actual_ratio": 14.01,
+    "first_call_ratio": 206.37,
+    "actual_savings_pct": 92.9,
+    "first_call_savings_pct": 99.52
+  },
+  "cases": [
+    {
+      "id": "fixture_trace",
+      "repo": "fixture",
+      "tool": "trace",
+      "target": "cmd/demo.smaller",
+      "label": "fixture: trace cmd/demo.smaller",
+      "baseline": {
+        "correct": true,
+        "turns": 8,
+        "work_calls": 15,
+        "tool_counts": {
+          "Grep": 6,
+          "Glob": 3,
+          "Read": 6
+        },
+        "tokens": {
+          "read": 553,
+          "grep": 1315,
+          "glob": 1575,
+          "graph": 0,
+          "total": 3443,
+          "first_graph_call": 0,
+          "verification_extra": 3443
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 6,
+        "work_calls": 4,
+        "tool_counts": {
+          "Shell": 2,
+          "Read": 1,
+          "Grep": 1
+        },
+        "tokens": {
+          "read": 131,
+          "grep": 137,
+          "glob": 0,
+          "graph": 62,
+          "total": 330,
+          "first_graph_call": 48,
+          "verification_extra": 282
+        },
+        "first_call": {
+          "tool": "trace",
+          "args": {
+            "name": "cmd/demo.smaller",
+            "direction": "in",
+            "depth": 1,
+            "tests": true
+          },
+          "tokens": 48,
+          "rc": 0,
+          "output_preview": "callers of cmd/demo.smaller (depth 1)\ncmd/demo.smaller\n  cmd/demo.pick  cmd/demo/values.go:7 [dyn]\n  cmd/demo.smallest  cmd/demo/values.go:18 [ref]\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "refs",
+            "args": {
+              "name": "cmd/demo.smaller",
+              "tests": true,
+              "limit": 50
+            },
+            "tokens": 14,
+            "rc": 1
+          }
+        ]
+      },
+      "reduction_actual": 10.43,
+      "reduction_first_call": 71.73
+    },
+    {
+      "id": "mod_implements",
+      "repo": "mod",
+      "tool": "implements",
+      "target": "modfile.Expr",
+      "label": "x/mod: implements modfile.Expr",
+      "baseline": {
+        "correct": true,
+        "turns": 8,
+        "work_calls": 17,
+        "tool_counts": {
+          "Glob": 2,
+          "Grep": 10,
+          "Read": 5
+        },
+        "tokens": {
+          "read": 2570,
+          "grep": 18221,
+          "glob": 22,
+          "graph": 0,
+          "total": 20813,
+          "first_graph_call": 0,
+          "verification_extra": 20813
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 8,
+        "work_calls": 13,
+        "tool_counts": {
+          "Shell": 13
+        },
+        "tokens": {
+          "read": 0,
+          "grep": 0,
+          "glob": 0,
+          "graph": 1819,
+          "total": 1819,
+          "first_graph_call": 99,
+          "verification_extra": 1720
+        },
+        "first_call": {
+          "tool": "implements",
+          "args": {
+            "name": "modfile.Expr"
+          },
+          "tokens": 99,
+          "rc": 0,
+          "output_preview": "interface modfile.Expr  modfile/read.go:40: 6 implementations\n  *modfile.CommentBlock  modfile/read.go:261\n  *modfile.FileSyntax  modfile/read.go:77\n  *modfile.LParen  modfile/read.go:304\n  *modfile.Line  modfile/read.go:271\n  *modfile.LineBlock  modfile/read.go:289\n  *modfile.RParen  modfile/read.go:315\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.Expr",
+              "source": true
+            },
+            "tokens": 193,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "Expr",
+              "kind": "interface"
+            },
+            "tokens": 20,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.CommentBlock",
+              "source": true
+            },
+            "tokens": 107,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.FileSyntax",
+              "source": true
+            },
+            "tokens": 142,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.Line",
+              "source": true
+            },
+            "tokens": 132,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.LineBlock",
+              "source": true
+            },
+            "tokens": 153,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.LParen",
+              "source": true
+            },
+            "tokens": 107,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.RParen",
+              "source": true
+            },
+            "tokens": 107,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "Span",
+              "package": "modfile"
+            },
+            "tokens": 173,
+            "rc": 0
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "modfile.Comments",
+              "source": true
+            },
+            "tokens": 136,
+            "rc": 0
+          },
+          {
+            "tool": "overview",
+            "args": {},
+            "tokens": 326,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "Comment",
+              "package": "modfile",
+              "kind": "method"
+            },
+            "tokens": 124,
+            "rc": 0
+          }
+        ]
+      },
+      "reduction_actual": 11.44,
+      "reduction_first_call": 210.23
+    },
+    {
+      "id": "tools_impact",
+      "repo": "tools",
+      "tool": "impact",
+      "target": "go/callgraph/vta.CallGraph",
+      "label": "x/tools: impact vta.CallGraph",
+      "baseline": {
+        "correct": true,
+        "turns": 10,
+        "work_calls": 22,
+        "tool_counts": {
+          "Glob": 4,
+          "Grep": 10,
+          "Read": 8
+        },
+        "tokens": {
+          "read": 7729,
+          "grep": 9920,
+          "glob": 2137,
+          "graph": 0,
+          "total": 19786,
+          "first_graph_call": 0,
+          "verification_extra": 19786
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 7,
+        "work_calls": 8,
+        "tool_counts": {
+          "Shell": 6,
+          "Grep": 1,
+          "Read": 1
+        },
+        "tokens": {
+          "read": 1134,
+          "grep": 2339,
+          "glob": 0,
+          "graph": 1845,
+          "total": 5318,
+          "first_graph_call": 167,
+          "verification_extra": 5151
+        },
+        "first_call": {
+          "tool": "impact",
+          "args": {
+            "names": [
+              "go/callgraph/vta.CallGraph"
+            ],
+            "depth": 2
+          },
+          "tokens": 167,
+          "rc": 0,
+          "output_preview": "impact of go/callgraph/vta.CallGraph (depth 2)\ndirect (1): cmd/callgraph.doCallgraph\ntransitive (1): cmd/callgraph.main\npackages: cmd/callgraph\ntests to run (10): cmd/callgraph.TestCallgraph, go/callgraph/vta.TestVTACallGraph, go/callgraph/vta.TestVTACallGraphGenerics, go/callgraph/vta.TestVTAPanicMissingDefinitions, go/callgraph/vta.TestVTAProgVsFuncSet, go/callgraph_test.BenchmarkVTA, go/callgraph_test.BenchmarkVTA2, go/callgraph_test.BenchmarkVTA3, go/callgraph_test.BenchmarkVTAAlt, go/callgraph_test.BenchmarkVTAAlt2\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "impact",
+            "args": {},
+            "tokens": 16,
+            "rc": 1
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "go/callgraph/vta.CallGraph"
+            },
+            "tokens": 79,
+            "rc": 0
+          },
+          {
+            "tool": "trace",
+            "args": {
+              "name": "go/callgraph/vta.CallGraph",
+              "direction": "in",
+              "depth": 2,
+              "tests": true,
+              "limit": 200
+            },
+            "tokens": 339,
+            "rc": 0
+          },
+          {
+            "tool": "refs",
+            "args": {
+              "name": "go/callgraph/vta.CallGraph",
+              "limit": 200
+            },
+            "tokens": 628,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "CallGraph",
+              "limit": 50
+            },
+            "tokens": 616,
+            "rc": 0
+          }
+        ]
+      },
+      "reduction_actual": 3.72,
+      "reduction_first_call": 118.48
+    },
+    {
+      "id": "tools_implements",
+      "repo": "tools",
+      "tool": "implements",
+      "target": "go/analysis.Fact",
+      "label": "x/tools: implements analysis.Fact",
+      "baseline": {
+        "correct": true,
+        "turns": 9,
+        "work_calls": 32,
+        "tool_counts": {
+          "Grep": 7,
+          "Glob": 2,
+          "Read": 23
+        },
+        "tokens": {
+          "read": 6864,
+          "grep": 7834,
+          "glob": 43998,
+          "graph": 0,
+          "total": 58696,
+          "first_graph_call": 0,
+          "verification_extra": 58696
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 7,
+        "work_calls": 8,
+        "tool_counts": {
+          "Shell": 3,
+          "Grep": 5
+        },
+        "tokens": {
+          "read": 0,
+          "grep": 1467,
+          "glob": 0,
+          "graph": 939,
+          "total": 2406,
+          "first_graph_call": 362,
+          "verification_extra": 2044
+        },
+        "first_call": {
+          "tool": "implements",
+          "args": {
+            "name": "analysis.Fact"
+          },
+          "tokens": 362,
+          "rc": 0,
+          "output_preview": "interface go/analysis.Fact  go/analysis/analysis.go:250: 13 implementations\n  *go/analysis/passes/ctrlflow.noReturn  go/analysis/passes/ctrlflow/ctrlflow.go:36\n  *go/analysis/passes/findcall.foundFact  go/analysis/passes/findcall/findcall.go:90\n  *go/analysis/passes/inline.goFixInlineAliasFact  go/analysis/passes/inline/inline.go:633\n  *go/analysis/passes/inline.goFixInlineConstFact  go/analysis/passes/inline/inline.go:617\n  *go/analysis/passes/inline.goFixInlineFuncFact  go/analysis/passes/inline/inline.go:610\n  *go/analysis/passes/modernize.newLike  go/analysis/passes/modernize/newexpr.go:220\n  *go/analysis/passes/pkgfact.pairsFact  go/analysis/passes/pkgfact/pkgfact.go:51\n  *go/analysis/passes/printf.isWrapper  go/analysis/passes/printf/printf.go:97\n  *go/analysis/passes/usesgenerics.featuresFact  go/analysis/passes/usesgenerics/usesgenerics.go:49\n  *go/analysis/checker_test.pkgdeclsFact  go/analysis/checker/example_test.go:139 [test]\n  *go/analysis/internal/checker_test.EmptyFact  go/analysis/internal/checker/checker_test.go:174 [test]\n  *internal/facts_test.myFact  internal/facts/facts_test.go:27 [test]\n  *internal/facts_test.otherFact  internal/facts/facts_test.go:450 [test]\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "analysis.Fact"
+            },
+            "tokens": 153,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "AFact",
+              "limit": 50
+            },
+            "tokens": 424,
+            "rc": 0
+          }
+        ]
+      },
+      "reduction_actual": 24.4,
+      "reduction_first_call": 162.14
+    },
+    {
+      "id": "mod_impact",
+      "repo": "mod",
+      "tool": "impact",
+      "target": "semver.Prerelease",
+      "label": "x/mod: impact semver.Prerelease",
+      "baseline": {
+        "correct": true,
+        "turns": 9,
+        "work_calls": 22,
+        "tool_counts": {
+          "Glob": 2,
+          "Grep": 14,
+          "Read": 6
+        },
+        "tokens": {
+          "read": 6611,
+          "grep": 13157,
+          "glob": 1177,
+          "graph": 0,
+          "total": 20945,
+          "first_graph_call": 0,
+          "verification_extra": 20945
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 7,
+        "work_calls": 6,
+        "tool_counts": {
+          "Shell": 6
+        },
+        "tokens": {
+          "read": 0,
+          "grep": 0,
+          "glob": 0,
+          "graph": 1359,
+          "total": 1359,
+          "first_graph_call": 71,
+          "verification_extra": 1288
+        },
+        "first_call": {
+          "tool": "impact",
+          "args": {
+            "names": [
+              "semver.Prerelease"
+            ],
+            "depth": 2
+          },
+          "tokens": 71,
+          "rc": 0,
+          "output_preview": "impact of semver.Prerelease (depth 2)\ndirect (2): module.PseudoVersion, module.PseudoVersionBase\ntransitive (1): module.ZeroPseudoVersion\npackages: module\ntests to run (4): module.TestInvalidPseudoVersionBase, module.TestPseudoVersion, module.TestPseudoVersionBase, semver.TestPrerelease\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "semver.Prerelease",
+              "source": false
+            },
+            "tokens": 53,
+            "rc": 0
+          },
+          {
+            "tool": "refs",
+            "args": {
+              "name": "semver.Prerelease",
+              "limit": 100
+            },
+            "tokens": 91,
+            "rc": 0
+          },
+          {
+            "tool": "trace",
+            "args": {
+              "name": "semver.Prerelease",
+              "direction": "in",
+              "depth": 2,
+              "tests": true,
+              "limit": 100
+            },
+            "tokens": 129,
+            "rc": 0
+          },
+          {
+            "tool": "refs",
+            "args": {
+              "name": "module.PseudoVersion",
+              "limit": 80
+            },
+            "tokens": 80,
+            "rc": 0
+          },
+          {
+            "tool": "refs",
+            "args": {
+              "name": "module.PseudoVersionBase",
+              "limit": 80
+            },
+            "tokens": 67,
+            "rc": 0
+          },
+          {
+            "tool": "trace",
+            "args": {
+              "name": "module.PseudoVersion",
+              "direction": "in",
+              "depth": 1,
+              "tests": true,
+              "limit": 50
+            },
+            "tokens": 46,
+            "rc": 0
+          },
+          {
+            "tool": "trace",
+            "args": {
+              "name": "module.PseudoVersionBase",
+              "direction": "in",
+              "depth": 1,
+              "tests": true,
+              "limit": 50
+            },
+            "tokens": 54,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "Prerelease",
+              "limit": 30
+            },
+            "tokens": 132,
+            "rc": 0
+          },
+          {
+            "tool": "package",
+            "args": {
+              "path": "semver"
+            },
+            "tokens": 203,
+            "rc": 0
+          },
+          {
+            "tool": "package",
+            "args": {
+              "path": "module"
+            },
+            "tokens": 433,
+            "rc": 0
+          }
+        ]
+      },
+      "reduction_actual": 15.41,
+      "reduction_first_call": 295.0
+    },
+    {
+      "id": "tools_trace",
+      "repo": "tools",
+      "tool": "trace",
+      "target": "go/ssa.WriteFunction",
+      "label": "x/tools: trace ssa.WriteFunction",
+      "baseline": {
+        "correct": true,
+        "turns": 5,
+        "work_calls": 12,
+        "tool_counts": {
+          "Grep": 3,
+          "Glob": 2,
+          "Read": 7
+        },
+        "tokens": {
+          "read": 2165,
+          "grep": 615,
+          "glob": 43998,
+          "graph": 0,
+          "total": 46778,
+          "first_graph_call": 0,
+          "verification_extra": 46778
+        },
+        "first_call": null,
+        "extra_graph_calls": []
+      },
+      "graph": {
+        "correct": true,
+        "turns": 7,
+        "work_calls": 7,
+        "tool_counts": {
+          "Shell": 7
+        },
+        "tokens": {
+          "read": 0,
+          "grep": 0,
+          "glob": 0,
+          "graph": 936,
+          "total": 936,
+          "first_graph_call": 79,
+          "verification_extra": 857
+        },
+        "first_call": {
+          "tool": "trace",
+          "args": {
+            "name": "go/ssa.WriteFunction",
+            "direction": "in",
+            "depth": 1,
+            "tests": true
+          },
+          "tokens": 79,
+          "rc": 0,
+          "output_preview": "callers of go/ssa.WriteFunction (depth 1)\ngo/ssa.WriteFunction\n  go/ssa.(*Function).WriteTo  go/ssa/func.go:610\n  go/ssa.(*sanity).checkFunction  go/ssa/sanity.go:523\n  go/ssa_test.logFunction  go/ssa/builder_generic_test.go:849 [test]\n"
+        },
+        "extra_graph_calls": [
+          {
+            "tool": "refs",
+            "args": {
+              "name": "go/ssa.WriteFunction",
+              "limit": 100
+            },
+            "tokens": 107,
+            "rc": 0
+          },
+          {
+            "tool": "--help",
+            "args": {},
+            "tokens": 40,
+            "rc": 2
+          },
+          {
+            "tool": "symbol",
+            "args": {
+              "name": "go/ssa.WriteFunction",
+              "source": false
+            },
+            "tokens": 64,
+            "rc": 0
+          },
+          {
+            "tool": "trace",
+            "args": {
+              "name": "ssa.WriteFunction",
+              "direction": "in",
+              "depth": 2,
+              "tests": true,
+              "limit": 50
+            },
+            "tokens": 504,
+            "rc": 0
+          },
+          {
+            "tool": "search",
+            "args": {
+              "query": "WriteFunction",
+              "limit": 20
+            },
+            "tokens": 35,
+            "rc": 0
+          },
+          {
+            "tool": "refs",
+            "args": {
+              "name": "go/ssa.WriteFunction",
+              "limit": 100,
+              "offset": 0
+            },
+            "tokens": 107,
+            "rc": 0
+          }
+        ]
+      },
+      "reduction_actual": 49.98,
+      "reduction_first_call": 592.13
+    }
+  ]
+}

@@ -56,13 +56,14 @@ type packageInput struct {
 }
 
 type impactInput struct {
-	Names []string `json:"names"`
+	Names []string `json:"names,omitempty"`
+	Diff  string   `json:"diff,omitempty" jsonschema:"instead of names: a git ref such as HEAD or main; uses what changed since it, uncommitted included"`
 	Depth int      `json:"depth,omitempty" jsonschema:"1-5, default 3"`
 }
 
 func registerTools(s *Server, srv *mcp.Server) {
 	add(s, srv, "overview", "Module map: packages, entry points, most-called symbols, main interfaces. Call first in an unfamiliar repo.",
-		func(e *query.Engine, _ noInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, _ noInput, t *touch) string {
 			o := e.Overview()
 			t.Hit(o.Entries...)
 			for _, h := range append(slices.Clone(o.Hubs), o.Ifaces...) {
@@ -72,7 +73,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 
 	add(s, srv, "search", "Find Go declarations by name: exact, prefix, camelCase initials, substring.",
-		func(e *query.Engine, in searchInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, in searchInput, t *touch) string {
 			res, err := e.Search(query.SearchOpts{Query: in.Query, Kind: in.Kind, Package: in.Package, Limit: in.Limit, Offset: in.Offset})
 			if err != nil {
 				t.Miss()
@@ -83,7 +84,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 
 	add(s, srv, "symbol", "One declaration: signature, doc, location, members, implements, usage counts; source=true adds its code.",
-		func(e *query.Engine, in symbolInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, in symbolInput, t *touch) string {
 			r := e.Resolve(in.Name)
 			if !r.OK() {
 				t.Miss()
@@ -94,7 +95,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 
 	add(s, srv, "trace", "Call tree of a func or method: callers (in) or callees (out), including possible calls through interfaces.",
-		func(e *query.Engine, in traceInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, in traceInput, t *touch) string {
 			r := e.Resolve(in.Name)
 			if !r.OK() {
 				t.Miss()
@@ -112,7 +113,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 
 	add(s, srv, "implements", "For an interface: the types implementing it. For a type: the interfaces it satisfies. Exact, from the type checker.",
-		func(e *query.Engine, in nameInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, in nameInput, t *touch) string {
 			r := e.Resolve(in.Name)
 			if !r.OK() {
 				t.Miss()
@@ -133,8 +134,8 @@ func registerTools(s *Server, srv *mcp.Server) {
 			return render.Implements(e, impl)
 		})
 
-	add(s, srv, "refs", "Every use of a symbol (calls and references), grouped by file, with the line's code.",
-		func(e *query.Engine, in refsInput, t *touch) string {
+	add(s, srv, "refs", "Every use of a symbol (calls and references), tests included, grouped by file, with the line's code.",
+		func(_ context.Context, e *query.Engine, in refsInput, t *touch) string {
 			r := e.Resolve(in.Name)
 			if !r.OK() {
 				t.Miss()
@@ -149,7 +150,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 
 	add(s, srv, "package", "A package's API, imports and importers, without reading its files.",
-		func(e *query.Engine, in packageInput, t *touch) string {
+		func(_ context.Context, e *query.Engine, in packageInput, t *touch) string {
 			id, ok := e.FindPackage(in.Path)
 			if !ok {
 				t.Miss()
@@ -159,8 +160,11 @@ func registerTools(s *Server, srv *mcp.Server) {
 			return render.Package(e, e.Package(id))
 		})
 
-	add(s, srv, "impact", "What changing these symbols affects: direct and transitive users, packages, tests.",
-		func(e *query.Engine, in impactInput, t *touch) string {
+	add(s, srv, "impact", "What changing these symbols, or a git diff, affects: direct and transitive users, packages, tests to run.",
+		func(ctx context.Context, e *query.Engine, in impactInput, t *touch) string {
+			if in.Diff != "" {
+				return s.impactDiff(ctx, e, in, t)
+			}
 			var ids []graph.NodeID
 			var problems []string
 			for _, name := range in.Names {
@@ -178,7 +182,7 @@ func registerTools(s *Server, srv *mcp.Server) {
 			if len(ids) == 0 {
 				t.Miss()
 				if out == "" {
-					return "names is empty\n"
+					return "pass names or diff\n"
 				}
 				return out
 			}
@@ -210,20 +214,60 @@ func registerTools(s *Server, srv *mcp.Server) {
 		})
 }
 
+// impactDiff answers impact for the declarations a working tree changed
+// since in.Diff. The diff is read after the engine is fresh, so its new-side
+// line numbers match the graph.
+func (s *Server) impactDiff(ctx context.Context, e *query.Engine, in impactInput, t *touch) string {
+	if len(in.Names) > 0 {
+		t.Miss()
+		return "pass names or diff, not both\n"
+	}
+	res, err := s.diff(ctx, e.Root, in.Diff)
+	if err != nil {
+		t.Miss()
+		return s.idx.Sanitize(err.Error()) + "\n"
+	}
+	c := e.Changes(res.Files)
+	var im query.Impact
+	if len(c.Targets) > 0 {
+		im = e.Impact(c.Targets, in.Depth)
+		t.Focus(im.Targets...)
+		for _, h := range append(slices.Clone(im.Direct), im.Transitive...) {
+			t.Hit(h.ID)
+		}
+		t.Hit(im.Tests...)
+		t.Hit(im.TestCode...)
+	} else {
+		im.Depth = query.ImpactDepth(in.Depth)
+	}
+	return render.ImpactDiff(e, res.Base, res.Commit, c, im)
+}
+
+// freshInput is a tool input whose answer is matched against the files as
+// they are now, so the engine must not be up to the recheck interval old.
+type freshInput interface{ fresh() bool }
+
+// fresh: a diff's new-side line numbers must match the graph's spans.
+func (in impactInput) fresh() bool { return in.Diff != "" }
+
 // add registers a read-only tool whose handler renders text from a fresh
 // engine. There is no output schema: results are text, which is cheaper
 // for agents than JSON. run reports the nodes it touched for the agent lens;
 // that never changes the text.
-func add[In any](s *Server, srv *mcp.Server, name, desc string, run func(*query.Engine, In, *touch) string) {
+func add[In any](s *Server, srv *mcp.Server, name, desc string, run func(context.Context, *query.Engine, In, *touch) string) {
 	mcp.AddTool(srv, &mcp.Tool{Name: name, Description: desc},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 			var t touch
-			e, note, err := s.engine(ctx, false)
+			get := s.engine
+			if f, ok := any(in).(freshInput); ok && f.fresh() {
+				get = func(ctx context.Context, _ bool) (*query.Engine, string, error) { return s.use.Fresh(ctx) }
+			}
+			e, note, err := get(ctx, false)
 			if err != nil {
 				s.publish(nil, name, in, &t, err.Error())
 				return text(err.Error(), true), nil, nil
 			}
-			out := run(e, in, &t)
+			out := run(ctx, e, in, &t)
 			if note != "" {
 				out = note + "\n" + out
 			}

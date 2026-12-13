@@ -24,13 +24,14 @@ import (
 //go:embed web
 var webFS embed.FS
 
-// Server serves the 3D viewer for one module.
+// Server serves the 3D graph and architecture board for one module.
 type Server struct {
-	use   *live.Consumer
-	lens  *live.Lens
-	epoch string // tells this process's event IDs from a previous one's
-	limit int    // node cap per view
-	ping  time.Duration
+	snapshots *snapshotHub
+	use       *live.Consumer
+	lens      *live.Lens
+	epoch     string // tells this process's event IDs from a previous one's
+	limit     int    // node cap per view
+	ping      time.Duration
 }
 
 // New returns a viewer over a live index (started by the caller).
@@ -45,9 +46,14 @@ func New(idx *live.Index) *Server {
 func (s *Server) Handler(hosts ...string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/graph", s.handleGraph)
+	mux.HandleFunc("GET /api/architecture", s.handleArchitecture)
 	mux.HandleFunc("GET /api/node", s.handleNode)
 	mux.HandleFunc("GET /api/search", s.handleSearch)
 	mux.HandleFunc("GET /api/events", s.handleEvents)
+	if s.snapshots != nil {
+		mux.HandleFunc("GET /api/board-session", s.snapshots.listen)
+		mux.HandleFunc("POST /api/board-capture", s.snapshots.receive)
+	}
 	web, _ := fs.Sub(webFS, "web")
 	mux.Handle("GET /", staticHandler(web))
 	allowed := map[string]bool{}

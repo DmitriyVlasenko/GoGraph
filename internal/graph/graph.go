@@ -57,11 +57,12 @@ const (
 	EdgeImplements          // concrete named type→interface
 	EdgeEmbeds              // struct/interface→embedded type
 	EdgeTests               // test func→subject; always FlagHeuristic
+	EdgeRegisters           // framework registration→callback; not an execution edge
 	edgeKindCount
 )
 
 var edgeKindNames = [edgeKindCount]string{
-	"invalid", "contains", "imports", "calls", "references", "implements", "embeds", "tests",
+	"invalid", "contains", "imports", "calls", "references", "implements", "embeds", "tests", "registers",
 }
 
 func (k EdgeKind) String() string {
@@ -81,9 +82,10 @@ const (
 	FlagPointer                        // implements holds only for *T, not T
 	FlagHeuristic                      // inferred, not proven by the type checker
 	FlagTest                           // the edge originates in a _test.go file
+	FlagRPCWiring                      // module-wide gRPC reference or dispatch; program walks use registrations instead
 )
 
-var flagNames = [...]string{"dyn", "go", "defer", "ptr", "guess", "test"}
+var flagNames = [...]string{"dyn", "go", "defer", "ptr", "guess", "test", "rpc"}
 
 // String renders the flags as a comma-separated list in a fixed order, e.g.
 // "go,test"; it is empty when no flag is set.
@@ -126,14 +128,33 @@ type Edge struct {
 // Has reports whether all of the given flags are set on e.
 func (e Edge) Has(f EdgeFlag) bool { return e.Flags&f == f }
 
+// Site is a typed, non-test integration call or client initializer. Keep only the safe parts of
+// constant arguments, never URLs, connection strings or request payloads.
+type Site struct {
+	Owner, Handler       NodeID // Handler is a known registration or task callback, if named
+	Line                 int32
+	Kind                 string // route, listen, http, sql or client
+	Method, Path, Driver string // empty for computed or unsupported values
+	Product, Action, API string // approved client evidence, never connection arguments
+	PathSuffix           string // known route suffix when the full Path cannot be established
+}
+
+// ImportSite points to one production import within the module.
+type ImportSite struct {
+	File NodeID
+	Line int32
+}
+
 // Graph is a directed multigraph of Go code entities.
 //
-// Nodes and Edges are the persisted state. The lookup indexes are derived;
+// Nodes, Edges, Sites and ImportSites are persisted. The lookup indexes are derived;
 // after decoding a Graph from storage, call BuildIndexes.
 type Graph struct {
-	Module string // module path, e.g. "example.com/fixture"
-	Nodes  []Node // Nodes[0] is a zero sentinel so that NodeID 0 is never valid
-	Edges  []Edge
+	Module      string // module path, e.g. "example.com/fixture"
+	Nodes       []Node // Nodes[0] is a zero sentinel so that NodeID 0 is never valid
+	Edges       []Edge
+	Sites       []Site
+	ImportSites map[[2]NodeID]ImportSite // importing and imported package IDs
 
 	byQName map[string]NodeID
 	out     [][]int32 // node ID → indices into Edges where From == node

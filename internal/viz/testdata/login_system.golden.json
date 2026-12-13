@@ -1,0 +1,167 @@
+{
+ "module": "example.com/login",
+ "nodes": [
+  {
+   "id": "example.com/login/cmd/login.main",
+   "name": "cmd/login",
+   "kind": "service",
+   "detail": "HTTP service candidate",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 10,
+     "detail": "entry point"
+    },
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 12,
+     "detail": "POST /login"
+    },
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 13,
+     "detail": "HTTP listener"
+    }
+   ],
+   "packages": [
+    "cmd/login"
+   ]
+  },
+  {
+   "id": "example.com/login/cmd/web.main",
+   "name": "cmd/web",
+   "kind": "service",
+   "detail": "HTTP service candidate",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/web.main",
+     "name": "cmd/web.main",
+     "file": "cmd/web/main.go",
+     "line": 12,
+     "detail": "entry point"
+    },
+    {
+     "id": "example.com/login/cmd/web.main",
+     "name": "cmd/web.main",
+     "file": "cmd/web/main.go",
+     "line": 13,
+     "detail": "POST /session"
+    },
+    {
+     "id": "example.com/login/cmd/web.main",
+     "name": "cmd/web.main",
+     "file": "cmd/web/main.go",
+     "line": 14,
+     "detail": "HTTP listener"
+    }
+   ],
+   "packages": [
+    "cmd/web"
+   ]
+  },
+  {
+   "id": "route:example.com/login/cmd/login.main:example.com/login/cmd/login.main:POST /login",
+   "name": "POST /login",
+   "kind": "route",
+   "detail": "login",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 12,
+     "detail": "POST /login"
+    },
+    {
+     "id": "example.com/login/cmd/login.login",
+     "name": "cmd/login.login",
+     "file": "cmd/login/main.go",
+     "line": 16,
+     "detail": "registered handler"
+    }
+   ]
+  },
+  {
+   "id": "route:example.com/login/cmd/web.main:example.com/login/cmd/web.main:POST /session",
+   "name": "POST /session",
+   "kind": "route",
+   "detail": "session",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/web.main",
+     "name": "cmd/web.main",
+     "file": "cmd/web/main.go",
+     "line": 13,
+     "detail": "POST /session"
+    },
+    {
+     "id": "example.com/login/cmd/web.session",
+     "name": "cmd/web.session",
+     "file": "cmd/web/main.go",
+     "line": 17,
+     "detail": "registered handler"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "source": "route:example.com/login/cmd/login.main:example.com/login/cmd/login.main:POST /login",
+   "target": "example.com/login/cmd/login.main",
+   "label": "route",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 12,
+     "detail": "POST /login"
+    }
+   ]
+  },
+  {
+   "source": "route:example.com/login/cmd/web.main:example.com/login/cmd/web.main:POST /session",
+   "target": "example.com/login/cmd/web.main",
+   "label": "route",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/web.main",
+     "name": "cmd/web.main",
+     "file": "cmd/web/main.go",
+     "line": 13,
+     "detail": "POST /session"
+    }
+   ]
+  },
+  {
+   "source": "example.com/login/cmd/web.main",
+   "target": "example.com/login/cmd/login.main",
+   "label": "POST /login",
+   "mark": "inferred",
+   "evidence": [
+    {
+     "id": "example.com/login/cmd/web.session",
+     "name": "cmd/web.session",
+     "file": "cmd/web/main.go",
+     "line": 18,
+     "detail": "HTTP client call"
+    },
+    {
+     "id": "example.com/login/cmd/login.main",
+     "name": "cmd/login.main",
+     "file": "cmd/login/main.go",
+     "line": 12,
+     "detail": "unique method and path match"
+    }
+   ]
+  }
+ ],
+ "omitted": 0,
+ "moreLinks": 0
+}

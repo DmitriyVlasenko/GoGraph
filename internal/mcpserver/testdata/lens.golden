@@ -37,5 +37,6 @@ trace {"name":"printer.Visit"} ok=true: *cmd/demo.(*printer).Visit
 refs {"name":"shapes.Circle.Area"} ok=true: *shapes.Circle.Area
 impact {"names":["printer.Visit"]} ok=true: *cmd/demo.(*printer).Visit
 symbol {"name":"printer.Visit"} ok=true: *cmd/demo.(*printer).Visit
+impact {"diff":"HEAD"} ok=true: *shapes.(*Square).Area *shapes.Depth *shapes.Square.Side *shapes.Total *shapes.TestTotal cmd/demo.init.0 cmd/demo.main shapes.(*Square).Perimeter shapes.(*Square).Scale shapes.Largest shapes.worker shapes.(*Registry).Areas shapes_test.ExampleTotal
 symbol {"name":"net/http.Handler"} ok=false:
 implements {"name":"error"} ok=true: *error(ext) shapes.ErrNegative

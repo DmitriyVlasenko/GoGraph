@@ -1,12 +1,14 @@
 # build output
 /gograph
 /gograph.exe
+*.exe
 /dist/
 *.test
 *.out
 coverage.*
 
 # local tooling
+/internal/devtools/bench/__pycache__/
 .claude/settings.local.json
 .idea/
 .vscode/

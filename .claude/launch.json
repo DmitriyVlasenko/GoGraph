@@ -40,6 +40,25 @@
         "examples/bookshop"
       ],
       "port": 7781
+    },
+    {
+      "name": "viewer-login",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "./cmd/gograph",
+        "serve",
+        "--addr",
+        "127.0.0.1:7782",
+        "examples/login"
+      ],
+      "port": 7782
+    },
+    {
+      "name": "viewer-checkout",
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["run", "./cmd/gograph", "serve", "--addr", "127.0.0.1:7885", "examples/checkout"],
+      "port": 7885
     }
   ]
 }

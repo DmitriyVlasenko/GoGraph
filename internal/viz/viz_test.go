@@ -56,6 +56,12 @@ var apiCases = []struct {
 	{"../../testdata/fixture", "fixture_badpkg", "/api/graph?view=symbols&pkg=nope", 404},
 	{"../../examples/bookshop", "bookshop_packages", "/api/graph?view=packages", 200},
 	{"../../examples/bookshop", "bookshop_symbols_orders", "/api/graph?view=symbols&pkg=orders", 200},
+	{"../../testdata/fixture/services", "services_map", "/api/architecture?mode=services", 200},
+	{"../../examples/bookshop", "bookshop_overview", "/api/architecture?mode=overview", 200},
+	{"../../examples/bookshop", "bookshop_post", "/api/architecture?mode=flow&route=POST+/orders", 200},
+	{"../../examples/login", "login_overview", "/api/architecture?mode=overview", 200},
+	{"../../examples/login", "login_system", "/api/architecture", 200},
+	{"../../examples/bookshop", "bookshop_service", "/api/architecture?service=example.com/bookshop/cmd/bookshop.main", 200},
 }
 
 func TestAPIGolden(t *testing.T) {
@@ -154,7 +160,7 @@ func TestViewsAreCapped(t *testing.T) {
 func TestServesFrontEnd(t *testing.T) {
 	_, base := start(t, "../../testdata/fixture")
 	// Explicit types: on Windows the registry can map .js to text/plain.
-	for path, want := range map[string]string{"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css"} {
+	for path, want := range map[string]string{"/": "text/html", "/app.js": "text/javascript", "/style.css": "text/css", "/board.js": "text/javascript", "/board.css": "text/css"} {
 		resp, err := http.Get(base + path)
 		if err != nil {
 			t.Fatal(err)
