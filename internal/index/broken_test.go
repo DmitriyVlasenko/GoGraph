@@ -8,7 +8,7 @@ import (
 	"gograph/internal/graph"
 )
 
-// brokenModule is code mid-edit, as an agent or the M4 file watcher will see
+// brokenModule is code mid-edit, as an agent or a file watcher will see
 // it. It is generated at test time rather than committed under testdata/,
 // because gofmt -l . would report the syntax error.
 var brokenModule = map[string]string{

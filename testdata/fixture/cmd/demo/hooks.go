@@ -4,7 +4,7 @@ import "example.com/fixture/shapes"
 
 // Dynamic calls outside ordinary function bodies: in package-level var
 // initializers and in an init func. Each maps to its declaration by source
-// position (EXPECTED.md, "Dynamic calls").
+// position.
 
 // unitArea calls Area through the interface while the package initializes.
 var unitArea = shapes.Shape(shapes.Circle{R: 1}).Area()

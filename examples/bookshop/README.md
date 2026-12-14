@@ -24,7 +24,7 @@ go run ./cmd/gograph call -C examples/bookshop impact '{"names":["store.Reposito
 
 ## Preliminary token comparison (2026-12-10)
 
-These numbers are **preliminary**, not the M5 benchmark: scripted and approximate. The **grep**
+These numbers are **preliminary**, not the full benchmark: scripted and approximate. The **grep**
 column is the searches plus the whole-file reads an agent needs to *confirm* the answer. The
 **gograph** column is the one tool answer. Both are counted as bytes/4.
 
@@ -45,7 +45,7 @@ Honest reading of the table:
   read to check.
 - **A plain "where is X used" is a tie.** Grep's output is already compact there.
 - **This module's files are small.** In a real codebase each confirming read costs more, so
-  the ratios should grow. M5 has to show that.
+  the ratios should grow.
 - **Not counted:** the tool schemas (~900 tokens per request, usually prompt-cached) and the
   agent's own reasoning tokens. One tool call instead of 2–6 also saves round trips.
 - **Bias of the method.** The confirming reads on the grep side were picked by hand. The

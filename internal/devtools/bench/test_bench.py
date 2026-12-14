@@ -1,4 +1,4 @@
-"""Offline checks for the M5 answer and usage accounting."""
+"""Offline checks for the benchmark answer and usage accounting."""
 
 import json
 import unittest

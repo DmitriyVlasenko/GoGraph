@@ -1,6 +1,5 @@
-// Package version holds the tool's name and build version.
-//
-// Name is one of the three places the name lives (see CLAUDE.md, D-032).
+// Package version holds the tool's name and build version. The go.mod
+// module path and cmd/gograph carry the name too.
 package version
 
 // Name is the binary and product name.

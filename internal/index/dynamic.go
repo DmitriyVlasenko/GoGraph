@@ -19,7 +19,7 @@ import (
 	"gograph/internal/graph"
 )
 
-// Dynamic calls (M1.5, D-018). A call through an interface or a func value
+// Dynamic calls. A call through an interface or a func value
 // has no static target, so the AST pass records it only as a call of the
 // interface method (or not at all, for a func value). Here the whole module
 // is built in SSA form and VTA (Variable Type Analysis) works out which
@@ -107,7 +107,7 @@ type dynEdge struct {
 // dynamic runs SSA + VTA over all loaded variants and adds dynamic calls
 // edges. A panic anywhere in the pass (SSA on unusual code) is reported, not
 // fatal: no dynamic edge is added, and the query layer falls back to [iface]
-// bridging (D-014).
+// bridging.
 func (b *builder) dynamic(all []*packages.Package) (st DynamicStats) {
 	defer func() {
 		if r := recover(); r != nil {

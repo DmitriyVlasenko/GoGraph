@@ -8,7 +8,7 @@ import (
 	"gograph/internal/graph"
 )
 
-// The facts below transcribe testdata/fixture/EXPECTED.md (M1 and M1.5 sections) with
+// The facts below are the fixture's ground truth, with
 // identity QNames. The golden file pins the full graph; these tables say
 // which parts of it are required, and what must never appear.
 
@@ -161,8 +161,8 @@ var requiredEdges = []edgeFact{
 	{graph.EdgeCalls, demo + ".logBoth", "log.Println", []int32{11}, ""},
 	{graph.EdgeCalls, demo + ".logBoth", mlog + ".Println", []int32{12}, ""},
 
-	// Dynamic calls (M1.5): VTA targets. Calls on []Shape elements reach
-	// more types than listed here (EXPECTED.md explains why); these are the
+	// Dynamic calls: VTA targets. Calls on []Shape elements reach
+	// more types than listed here; these are the
 	// required ones.
 	{graph.EdgeCalls, sh + ".Total", sh + ".Circle.Area", []int32{24}, "dyn"},
 	{graph.EdgeCalls, sh + ".Total", sh + ".(*Square).Area", []int32{24}, "dyn"},
@@ -199,9 +199,9 @@ var forbiddenEdges = []forbiddenEdge{
 	{graph.EdgeContains, sh + ".Named", "", "Named declares no methods of its own", false},
 	{graph.EdgeCalls, sh + ".Map", "", "f has no static target, and its dynamic targets are closures", false},
 	{graph.EdgeCalls, m + ".Measure.Area", "", "m() calls a func value; its only target is a closure", false},
-	{graph.EdgeReferences, "", "error", "uses of error are not recorded (D-010)", false},
+	{graph.EdgeReferences, "", "error", "uses of error are not recorded", false},
 	{graph.EdgeCalls, "", demo + ".smaller", "smaller is only passed as a value; pick calls it dynamically", true},
-	// Dynamic precision checks (EXPECTED.md, "Dynamic calls").
+	// Dynamic precision checks.
 	{graph.EdgeCalls, sh + ".Walk", demo + ".(*printer).Visit", "no printer value ever reaches Walk; CHA reports it, because visitors holds a *printer", false},
 	{graph.EdgeCalls, sh + ".SumAreas", sh + ".(*Square).Area", "SumAreas is instantiated with Circle only", false},
 	{graph.EdgeCalls, demo + ".init.0", sh + ".Circle.Area", "s only ever holds a *Square", false},

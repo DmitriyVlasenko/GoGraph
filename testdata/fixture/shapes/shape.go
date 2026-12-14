@@ -1,5 +1,5 @@
 // Package shapes is a fixture: every construct here is asserted by gograph's
-// golden tests. Change it together with testdata/fixture/EXPECTED.md.
+// golden tests.
 package shapes
 
 import "fmt"

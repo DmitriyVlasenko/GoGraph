@@ -1,6 +1,6 @@
 // Package fixture is the module root package. It pins the QName rules for a
 // root package, init funcs, blank declarations, consts, vars, aliases and
-// named func types. See EXPECTED.md, "QName edge cases".
+// named func types.
 package fixture
 
 import "example.com/fixture/shapes"

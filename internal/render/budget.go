@@ -1,6 +1,6 @@
 // Package render turns query results into compact, token-budgeted text for
 // agents. Output size is the product metric: every MCP tool renders through a
-// Writer with an explicit budget (see docs/MCP_TOOLS.md).
+// Writer with an explicit budget.
 package render
 
 import (
@@ -9,7 +9,7 @@ import (
 )
 
 // EstimateTokens approximates the token count of s as ceil(bytes/4). It is
-// cheap and stable, which is what budgets and golden tests need; the M5
+// cheap and stable, which is what budgets and golden tests need; the token
 // benchmark uses a real tokenizer.
 func EstimateTokens(s string) int { return (len(s) + 3) / 4 }
 

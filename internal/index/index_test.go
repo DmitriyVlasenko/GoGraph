@@ -60,7 +60,7 @@ func TestGolden(t *testing.T) {
 				extra = append(extra, l)
 			}
 		}
-		t.Fatalf("graph differs from %s\nmissing:\n  %s\nunexpected:\n  %s\nIf the change is intended, settle each line against testdata/fixture/EXPECTED.md, then rerun with -update.",
+		t.Fatalf("graph differs from %s\nmissing:\n  %s\nunexpected:\n  %s\nIf the change is intended, check each line against the fixture source, then rerun with -update.",
 			golden, strings.Join(missing, "\n  "), strings.Join(extra, "\n  "))
 	}
 }

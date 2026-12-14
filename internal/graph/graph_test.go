@@ -6,7 +6,7 @@ import (
 )
 
 // mod is the fixture module path. QNames are identities, so they carry the
-// full import path (D-009); display shortening is render's job.
+// full import path; display shortening is render's job.
 const mod = "example.com/fixture/"
 
 // shapes builds a tiny graph mirroring part of testdata/fixture.
@@ -56,7 +56,7 @@ func TestAddNodeIsIdempotentByQName(t *testing.T) {
 }
 
 // A module package named like a std package must not merge with it: this is
-// why identity uses the full import path (D-009, fixture log/log.go).
+// why identity uses the full import path (fixture log/log.go).
 func TestSameDisplayNameDifferentIdentity(t *testing.T) {
 	g := New("example.com/fixture")
 	std := g.AddNode(Node{Kind: KindFunc, Name: "Println", QName: "log.Println", Pkg: "log", External: true})

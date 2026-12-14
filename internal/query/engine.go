@@ -67,8 +67,8 @@ func New(g *graph.Graph, root string) *Engine {
 	return e
 }
 
-// displayPackages maps every package path in g to its display path
-// (ARCHITECTURE.md "Qualified names", D-009): module packages relative to the
+// displayPackages maps every package path in g to its display path: module
+// packages relative to the
 // module, the root package by the module's last path element, external
 // packages in full. A module package whose short form collides with an
 // external package or another module package is shown in full.

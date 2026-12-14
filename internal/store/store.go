@@ -24,10 +24,10 @@ import (
 // graph.Edge or their meaning changes; Load rejects other versions so that a
 // stale binary never misreads an index.
 //
-// Format 2 (M1.5): calls edges with FlagDynamic, resolved by VTA. A format-1
+// Format 2: calls edges with FlagDynamic, resolved by VTA. A format-1
 // snapshot would load fine but answer with [iface] guesses only.
-// Format 3 (M3.6): typed HTTP and SQL call sites and local import locations.
-// Format 4 (M3.8): typed infrastructure client operations.
+// Format 3: typed HTTP and SQL call sites and local import locations.
+// Format 4: typed infrastructure client operations.
 // Format 5: typed chi and Gorilla mux route registrations.
 // Format 6: typed Cassandra, Prometheus and logging operations.
 // Format 7: additional integration sites and RPC procedure names.
@@ -45,7 +45,7 @@ const (
 var ErrNotFound = errors.New("no index found")
 
 // FileStamp identifies the content of a file cheaply. Content hashes come
-// with incremental reindexing (M4).
+// with incremental reindexing.
 type FileStamp struct {
 	Size    int64 `json:"size"`
 	ModTime int64 `json:"mtime"` // Unix nanoseconds

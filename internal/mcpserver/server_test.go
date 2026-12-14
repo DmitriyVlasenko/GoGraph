@@ -141,7 +141,7 @@ var goldenCases = []struct {
 	{"trace_in_ref", "trace", map[string]any{"name": "smaller"}},
 	{"trace_recursive", "trace", map[string]any{"name": "Depth"}},
 	{"trace_out_ref", "trace", map[string]any{"name": "smallest", "direction": "out"}},
-	// M1.5: VTA resolved Walk's call site to the mock only, so printer.Visit
+	// Dynamic calls: VTA resolved Walk's call site to the mock only, so printer.Visit
 	// has no caller, not "Walk [iface]"; a [dyn] call does not name its
 	// target, so refs leaves it to trace; impact of the interface's other
 	// implementation, likewise, has no [iface] hit from Walk.
@@ -149,7 +149,7 @@ var goldenCases = []struct {
 	{"refs_method_dyn", "refs", map[string]any{"name": "shapes.Circle.Area"}},
 	{"impact_dyn_precise", "impact", map[string]any{"names": []string{"printer.Visit"}}},
 	{"symbol_dyn_precise", "symbol", map[string]any{"name": "printer.Visit"}},
-	// M4: a canned diff (fakeDiff): a field, a method body, a deletion inside
+	// impact diff=: a canned diff (fakeDiff): a field, a method body, a deletion inside
 	// Total and one between declarations, an import, a changed test, an
 	// untracked file, a deleted file, a file of another module, a README.
 	{"impact_diff", "impact", map[string]any{"diff": "HEAD"}},
@@ -288,7 +288,7 @@ func checkTools(t *testing.T, viewer bool) {
 		}
 	}
 	if len(names) != len(wantRequired) {
-		t.Errorf("tools = %v, want the %d in docs/MCP_TOOLS.md", names, len(wantRequired))
+		t.Errorf("tools = %v, want these %d", names, len(wantRequired))
 	}
 }
 

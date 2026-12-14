@@ -1,4 +1,4 @@
-"""Run the M5 benchmark from a checkout. See docs/BENCHMARKS.md."""
+"""Run the token benchmark from a checkout."""
 
 import argparse
 import json

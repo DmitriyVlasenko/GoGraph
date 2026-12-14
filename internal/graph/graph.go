@@ -104,7 +104,7 @@ type Node struct {
 	ID       NodeID
 	Kind     Kind
 	Name     string // short name, e.g. "Area"
-	QName    string // identity: full import path + Go notation, e.g. "example.com/fixture/shapes.(*Square).Area" (D-009); render shortens it for display
+	QName    string // identity: full import path + Go notation, e.g. "example.com/fixture/shapes.(*Square).Area"; render shortens it for display
 	Pkg      string // full import path of the package, e.g. "example.com/fixture/shapes"
 	File     string // slash-separated path relative to the module root; empty for external nodes
 	Line     int32  // first line of the declaration, 1-based; 0 if unknown

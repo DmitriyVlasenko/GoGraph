@@ -9,7 +9,7 @@ import (
 	"gograph/internal/query"
 )
 
-// Token budgets per tool (docs/MCP_TOOLS.md). Tests assert every golden
+// Token budgets per tool. Tests assert every golden
 // output stays within its budget.
 const (
 	BudgetOverview   = 800

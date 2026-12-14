@@ -11,11 +11,11 @@ import (
 
 // universeError is the predeclared error interface. It gets a node (QName
 // "error") so that "who implements error" can be answered; uses of it are not
-// recorded as references, since nearly every function returns it (D-010).
+// recorded as references, since nearly every function returns it.
 var universeError = types.Universe.Lookup("error").(*types.TypeName)
 
 // qnameOf returns the identity QName of a package-level object, a method or
-// a field, per ARCHITECTURE.md "Qualified names". It reports false for
+// a field. It reports false for
 // objects that never become nodes: locals, parameters, type parameters,
 // blank identifiers, universe objects and methods of unnamed interfaces.
 //

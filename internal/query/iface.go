@@ -13,7 +13,7 @@ import (
 // module, or the code did not type-check), these helpers bridge the gap from
 // the graph alone, so that trace and impact do not present implementations as
 // dead code. Every step they add is marked [iface] in the output: a possible
-// dispatch, not a resolved one (D-014).
+// dispatch, not a resolved one.
 
 // siteKey identifies a call site by its caller, its line and the name of the
 // called method.

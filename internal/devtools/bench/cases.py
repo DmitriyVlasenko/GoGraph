@@ -1,4 +1,4 @@
-"""M5 questions, hand-checked answers and the complete grep/read scripts."""
+"""Benchmark questions, hand-checked answers and the complete grep/read scripts."""
 
 from dataclasses import dataclass
 
