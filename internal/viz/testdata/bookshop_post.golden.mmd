@@ -1,0 +1,32 @@
+flowchart TD
+  %% httpapi/server.go:28
+  n0(["POST /orders<br/>HTTP registration"])
+  %% httpapi/server.go:46
+  n1["handlePlaceOrder<br/>httpapi"]
+  %% orders/orders.go:41
+  n2["PlaceOrder<br/>orders"]
+  %% store/store.go:12
+  n3["Repository.Get<br/>store"]
+  %% store/store.go:13
+  n4["Repository.Save<br/>store"]
+  %% catalog/book.go:25
+  n5["Book.Price<br/>catalog"]
+  %% orders/orders.go:68
+  n6["notifyAsync<br/>orders"]
+  %% orders/orders.go:25
+  n7["Notifier.Notify<br/>orders"]
+  %% httpapi/server.go:28
+  n0 -->|"route"| n1
+  %% httpapi/server.go:52
+  n1 -->|"calls"| n2
+  %% orders/orders.go:45
+  n2 -->|"calls"| n3
+  %% orders/orders.go:53
+  n2 -->|"calls"| n4
+  %% orders/orders.go:61
+  n2 -->|"calls"| n5
+  %% orders/orders.go:64
+  n2 -->|"go"| n6
+  %% orders/orders.go:69
+  n6 -->|"calls"| n7
+%% Every arrow is proven by the Go type checker. Not shown: 3 possible links, 2 calls cut to keep the flow short.

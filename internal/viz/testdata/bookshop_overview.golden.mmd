@@ -1,0 +1,18 @@
+flowchart LR
+  %% httpapi/server.go:37 (+3)
+  n0["httpapi<br/>HTTP · 2 routes"]
+  %% store/store.go:14 (+8)
+  n1["store<br/>Repository"]
+  %% catalog/book.go:37 (+1)
+  n2["catalog<br/>Book.Price"]
+  %% orders/orders.go:41 (+5)
+  n3["orders<br/>PlaceOrder"]
+  %% httpapi/server.go:38
+  n0 -->|"calls"| n1
+  %% httpapi/server.go:52
+  n0 -->|"calls"| n3
+  %% orders/orders.go:45 (+1)
+  n3 -->|"calls"| n1
+  %% orders/orders.go:61
+  n3 -->|"calls"| n2
+%% Every arrow is proven by the Go type checker. Not shown: 5 possible links, 9 startup symbols.

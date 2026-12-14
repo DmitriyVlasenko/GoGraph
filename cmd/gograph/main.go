@@ -22,6 +22,9 @@ Usage:
                       run one MCP tool and print its answer, e.g. call trace '{"name":"Total"}'
   %[1]s serve [--addr 127.0.0.1:7777] [--index-dir D] [dir]
                       serve the 3D graph viewer on a loopback address
+  %[1]s diagram [--view overview|flow|services|detailed] [--route R] [--service S]
+                [--focus F] [--possible] [--raw] [--index-dir D] [dir]
+                      print an Architecture view as a Mermaid diagram in Markdown
   %[1]s install [--force] [dir]
                       add the MCP server for the module at dir to ./.mcp.json (Claude Code)
                       and print the setup for other clients
@@ -52,6 +55,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdCall(args[1:], stdout, stderr)
 	case "serve":
 		return cmdServe(args[1:], stdout, stderr)
+	case "diagram":
+		return cmdDiagram(args[1:], stdout, stderr)
 	case "install":
 		return cmdInstall(args[1:], stdout, stderr)
 	default:

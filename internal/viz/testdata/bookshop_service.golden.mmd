@@ -1,0 +1,56 @@
+flowchart LR
+  %% cmd/bookshop/main.go:15 (+1)
+  n0["cmd/bookshop<br/>Entry package"]
+  %% catalog/book.go:28 (+2)
+  n1["catalog"]
+  %% store/cached/cached.go:19 (+3)
+  n2["store/cached"]
+  %% store/memory/memory.go:19 (+3)
+  n3["store/memory"]
+  %% httpapi/server.go:25 (+6)
+  n4["httpapi"]
+  %% orders/orders.go:36 (+6)
+  n5["orders"]
+  %% internal/lru/lru.go:19 (+3)
+  n6["internal/lru"]
+  %% store/store.go:14 (+2)
+  n7["store"]
+  %% httpapi/server.go:27 (+1)
+  n8(["GET /books<br/>handleListBooks"])
+  %% httpapi/server.go:28 (+1)
+  n9(["POST /orders<br/>handlePlaceOrder"])
+  %% httpapi/server.go:27
+  n8 -->|"route"| n4
+  %% httpapi/server.go:28
+  n9 -->|"route"| n4
+  %% cmd/bookshop/main.go:16
+  n0 -->|"calls"| n2
+  %% cmd/bookshop/main.go:16
+  n0 -->|"calls"| n3
+  %% cmd/bookshop/main.go:21 (+1)
+  n0 -->|"calls"| n4
+  %% cmd/bookshop/main.go:21
+  n0 -->|"calls"| n5
+  %% store/cached/cached.go:20 (+4)
+  n2 -->|"calls"| n6
+  %% httpapi/server.go:38
+  n4 -->|"calls"| n7
+  %% httpapi/server.go:38
+  n4 -.->|"calls [dyn]"| n2
+  %% httpapi/server.go:52
+  n4 -->|"calls"| n5
+  %% httpapi/server.go:65 (+1)
+  n4 -.->|"calls [dyn]"| n1
+  %% store/cached/cached.go:48 (+2)
+  n2 -->|"calls"| n7
+  %% store/cached/cached.go:48 (+2)
+  n2 -.->|"calls [dyn]"| n3
+  %% orders/orders.go:45 (+1)
+  n5 -->|"calls"| n7
+  %% orders/orders.go:61
+  n5 -->|"calls"| n1
+  %% orders/orders.go:45 (+1)
+  n5 -.->|"calls [dyn]"| n2
+  %% orders/notify.go:27
+  n5 -.->|"calls [dyn]"| n0
+%% Solid arrows are proven by the Go type checker. Dashed ones are possible: [dyn] is a call through an interface or func value, resolved by data-flow analysis.

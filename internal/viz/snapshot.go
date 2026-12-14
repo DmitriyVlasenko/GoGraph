@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"gograph/internal/query"
 	"gograph/internal/render"
 )
 
@@ -188,6 +189,53 @@ func (h *snapshotHub) capture(ctx context.Context, req *captureRequest) (capture
 	}
 }
 
+// named projects a view chosen by name, for a snapshot or a diagram. A
+// non-empty message replaces the board: an invalid input, an unknown name,
+// or the registration IDs to choose from for an ambiguous route. possible
+// adds the links the board hides by default: dynamic dispatch and
+// unresolved interface calls.
+func (s *Server) named(e *query.Engine, note string, in SnapshotInput, possible bool) (Architecture, string) {
+	if in.View != "services" && in.View != "overview" && in.View != "detailed" && in.View != "flow" || in.Route != "" && in.View != "flow" {
+		return Architecture{}, "Invalid view or route."
+	}
+	q := url.Values{"mode": {in.View}}
+	if in.Service != "" {
+		q.Set("service", in.Service)
+	}
+	if in.Route != "" {
+		q.Set("route", in.Route)
+	}
+	if in.Focus != "" {
+		if in.View == "detailed" {
+			q.Set("expand", in.Focus)
+		} else {
+			q.Set("focus", in.Focus)
+		}
+	}
+	if possible {
+		q.Set("possible", "1")
+	}
+	a, status, msg := s.project(e, note, q)
+	if status == 409 {
+		key := render.NewWriter(800)
+		key.Line("Choose route by registration ID:")
+		q.Set("mode", "overview")
+		q.Set("list", "routes")
+		q.Set("q", in.Route)
+		choices, _, _ := s.project(e, note, q)
+		for _, r := range choices.Items {
+			key.Line("%s", r.ID)
+		}
+		key.Omit(choices.Total - len(choices.Items))
+		key.MoreHint("select service or use the route picker")
+		return Architecture{}, key.String()
+	}
+	if status != 200 {
+		return Architecture{}, msg
+	}
+	return a, ""
+}
+
 // Snapshot rebuilds the evidence from the same revision. The browser can
 // choose visible indices but cannot supply labels, evidence or a link.
 func (s *Server) Snapshot(ctx context.Context, in SnapshotInput) (string, []byte) {
@@ -204,41 +252,8 @@ func (s *Server) Snapshot(ctx context.Context, in SnapshotInput) (string, []byte
 	q := url.Values{}
 	var a Architecture
 	if !current {
-		if in.View != "services" && in.View != "overview" && in.View != "detailed" && in.View != "flow" || in.Route != "" && in.View != "flow" {
-			return "Invalid view or route.", nil
-		}
-		q.Set("mode", in.View)
-		if in.Service != "" {
-			q.Set("service", in.Service)
-		}
-		if in.Route != "" {
-			q.Set("route", in.Route)
-		}
-		if in.Focus != "" {
-			if in.View == "detailed" {
-				q.Set("expand", in.Focus)
-			} else {
-				q.Set("focus", in.Focus)
-			}
-		}
-		var status int
 		var msg string
-		a, status, msg = s.project(e, note, q)
-		if status == 409 {
-			key := render.NewWriter(800)
-			key.Line("Choose route by registration ID:")
-			q.Set("mode", "overview")
-			q.Set("list", "routes")
-			q.Set("q", in.Route)
-			choices, _, _ := s.project(e, note, q)
-			for _, r := range choices.Items {
-				key.Line("%s", r.ID)
-			}
-			key.Omit(choices.Total - len(choices.Items))
-			key.MoreHint("select service or use the route picker")
-			return key.String(), nil
-		}
-		if status != 200 {
+		if a, msg = s.named(e, note, in, false); msg != "" {
 			return msg, nil
 		}
 		req.Board = &a

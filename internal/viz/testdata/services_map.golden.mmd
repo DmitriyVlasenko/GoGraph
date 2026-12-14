@@ -1,0 +1,26 @@
+flowchart LR
+  %% cmd/api/main.go:17 (+2)
+  n0[["cmd/api<br/>2 HTTP routes"]]
+  %% cmd/api/main.go:15 (+3)
+  n1[/"Kafka<br/>consume · publish"/]
+  %% cmd/api/main.go:13 (+3)
+  n2[("Redis<br/>read · write")]
+  %% cmd/worker/main.go:8
+  n3[["cmd/worker<br/>Executable"]]
+  %% cmd/api/main.go:14 (+2)
+  n4[("PostgreSQL<br/>execute")]
+  %% cmd/api/main.go:21
+  n5[("SQL<br/>setup")]
+  %% cmd/api/main.go:21
+  n0 -->|"setup"| n5
+  %% cmd/api/main.go:26
+  n0 -->|"execute"| n4
+  %% cmd/api/main.go:27
+  n0 -->|"publish"| n1
+  %% cmd/api/main.go:29
+  n0 -->|"read"| n2
+  %% cmd/worker/main.go:10
+  n3 -->|"consume"| n1
+  %% cmd/worker/main.go:11
+  n3 -->|"write"| n2
+%% Every arrow is proven by the Go type checker. A technology box groups every client of that technology; it does not show that they share one instance.

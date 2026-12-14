@@ -1,0 +1,30 @@
+flowchart LR
+  %% httpapi/server.go:37 (+3)
+  n0["httpapi<br/>HTTP · 2 routes"]
+  %% store/store.go:14 (+8)
+  n1["store<br/>Repository"]
+  %% catalog/book.go:37 (+1)
+  n2["catalog<br/>Book.Price"]
+  %% orders/orders.go:41 (+5)
+  n3["orders<br/>PlaceOrder"]
+  %% cmd/bookshop/main.go:25
+  n4["cmd/bookshop<br/>Package [dyn]"]
+  %% internal/lru/lru.go:24 (+2)
+  n5["internal/lru<br/>Package [dyn]"]
+  %% httpapi/server.go:38
+  n0 -->|"calls"| n1
+  %% httpapi/server.go:52
+  n0 -->|"calls"| n3
+  %% httpapi/server.go:65 (+1)
+  n0 -.->|"calls [dyn]"| n2
+  %% orders/orders.go:45 (+1)
+  n3 -->|"calls"| n1
+  %% orders/orders.go:61
+  n3 -->|"calls"| n2
+  %% store/cached/cached.go:25 (+3)
+  n1 -.->|"calls [dyn]"| n5
+  %% orders/notify.go:27
+  n3 -.->|"calls [dyn]"| n4
+  classDef possible stroke-dasharray: 5 4
+  class n4,n5 possible
+%% Solid arrows are proven by the Go type checker. Dashed ones are possible: [dyn] is a call through an interface or func value, resolved by data-flow analysis. Not shown: 9 startup symbols. 2 possible links repeat a proven arrow and are not drawn.
