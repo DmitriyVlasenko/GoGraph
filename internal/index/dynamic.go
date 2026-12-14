@@ -16,7 +16,7 @@ import (
 	"golang.org/x/tools/go/ssa"
 	"golang.org/x/tools/go/ssa/ssautil"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Dynamic calls. A call through an interface or a func value

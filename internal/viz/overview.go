@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 // Choice is a page entry from the uncapped projection. IDs can be used to

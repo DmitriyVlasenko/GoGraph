@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"gograph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
 )
 
 // startLens serves a viewer whose lens is on, as in mcp --viz. The index is

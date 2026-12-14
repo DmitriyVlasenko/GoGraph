@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 // Node is a vertex of a view. ID is the identity QName: stable across

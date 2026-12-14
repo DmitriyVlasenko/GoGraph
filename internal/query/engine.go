@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Engine answers questions over one immutable graph. Build a new Engine

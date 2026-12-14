@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // gRPC dependency bodies are unavailable to VTA. Model just the handoff

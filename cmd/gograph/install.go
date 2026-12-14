@@ -14,8 +14,8 @@ import (
 	"reflect"
 	"strings"
 
-	"gograph/internal/index"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/index"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 // agentSnippet is optional text for CLAUDE.md or AGENTS.md. Such files are

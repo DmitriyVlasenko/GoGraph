@@ -16,9 +16,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/gitdiff"
-	"gograph/internal/render"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/gitdiff"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/")

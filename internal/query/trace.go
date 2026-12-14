@@ -3,7 +3,7 @@ package query
 import (
 	"slices"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // TraceOpts configures a call trace.

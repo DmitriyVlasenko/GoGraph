@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Package describes one package's surface and dependencies.

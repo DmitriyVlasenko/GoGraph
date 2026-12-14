@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Program describes source dependencies of a main function, including

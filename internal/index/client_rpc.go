@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"regexp"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 const (

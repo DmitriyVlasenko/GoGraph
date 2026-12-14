@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 // A technology is an inventory category, never the identity of a remote

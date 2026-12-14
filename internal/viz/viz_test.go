@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"gograph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/")

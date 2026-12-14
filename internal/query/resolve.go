@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // maxCandidates caps the candidates listed for an ambiguous name.

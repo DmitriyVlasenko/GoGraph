@@ -19,8 +19,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/live"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 // TestMCPOverStdio runs the real binary as an MCP server, the way an agent

@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // RequestCalls keeps the declaration of an interface method alongside

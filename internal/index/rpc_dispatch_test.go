@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 func TestRPCDispatch(t *testing.T) {

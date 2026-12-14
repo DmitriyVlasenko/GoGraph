@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"gograph/internal/graph"
-	"gograph/internal/index"
-	"gograph/internal/store"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/index"
+	"github.com/DmitriyVlasenko/GoGraph/internal/store"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 // Index is a graph ready to query.

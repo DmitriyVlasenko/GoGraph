@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Card is everything the symbol tool shows about one declaration.

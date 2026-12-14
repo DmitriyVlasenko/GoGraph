@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"gograph/internal/graph"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 // Format is the snapshot format version. Bump it whenever graph.Node,

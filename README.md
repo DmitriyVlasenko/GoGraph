@@ -103,14 +103,20 @@ Every tool returns compact, line-oriented ASCII text with strict token budgets a
 
 ## Quick Start
 
-### 1. Build the binary
+### 1. Install `gograph`
 
 ```sh
+go install github.com/DmitriyVlasenko/GoGraph/cmd/gograph@latest
+```
+
+Make sure `$(go env GOPATH)/bin` is on your `PATH`. Or build from source:
+
+```sh
+git clone https://github.com/DmitriyVlasenko/GoGraph.git
+cd GoGraph
 go build -o gograph ./cmd/gograph
 go test ./...
 ```
-
-Put `gograph` on your `PATH`. *(No published module path yet, so `go install …@latest` is not live yet.)*
 
 ### 2. Connect to Claude Code (or any MCP client)
 

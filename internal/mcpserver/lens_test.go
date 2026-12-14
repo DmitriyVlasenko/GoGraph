@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"gograph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
 )
 
 // With the agent lens on, every tool answers exactly as with it off (the

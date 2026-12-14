@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"gograph/internal/gitdiff"
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/gitdiff"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Changes is a diff mapped onto the graph's declarations, for impact diff=.

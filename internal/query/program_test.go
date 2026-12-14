@@ -3,7 +3,7 @@ package query
 import (
 	"testing"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 func TestDispatchConfidenceAlongPaths(t *testing.T) {

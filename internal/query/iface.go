@@ -3,7 +3,7 @@ package query
 import (
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // A static call through an interface reaches only the interface method:

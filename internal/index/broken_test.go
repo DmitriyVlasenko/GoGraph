@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // brokenModule is code mid-edit, as an agent or a file watcher will see

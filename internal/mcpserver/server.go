@@ -6,11 +6,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/gitdiff"
-	"gograph/internal/live"
-	"gograph/internal/query"
-	"gograph/internal/version"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/gitdiff"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 // Instructions tell the agent when to reach for these tools. They are sent

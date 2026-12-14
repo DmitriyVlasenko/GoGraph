@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Hit is a symbol affected by a change, at its distance from the targets.

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"gograph/internal/store"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/store"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 func TestRun(t *testing.T) {

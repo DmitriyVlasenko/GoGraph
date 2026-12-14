@@ -6,7 +6,7 @@ import (
 	"go/types"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // universeError is the predeclared error interface. It gets a node (QName

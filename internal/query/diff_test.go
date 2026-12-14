@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"gograph/internal/gitdiff"
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/gitdiff"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // a.go, by line:

@@ -10,8 +10,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/mcpserver"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/mcpserver"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 // cmdCall runs one MCP tool in-process, through a real MCP client session,

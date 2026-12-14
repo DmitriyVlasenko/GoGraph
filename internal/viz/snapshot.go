@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"gograph/internal/query"
-	"gograph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
 )
 
 type SnapshotInput struct {

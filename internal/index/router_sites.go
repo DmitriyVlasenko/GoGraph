@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 const gorillaMux = "github.com/gorilla/mux"

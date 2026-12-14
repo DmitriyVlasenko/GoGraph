@@ -9,9 +9,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
-	"gograph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
 )
 
 // Tool inputs. Optional fields carry omitempty so the inferred schema does

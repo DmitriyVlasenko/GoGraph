@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 // Architecture is derived from the complete graph, not a capped 3D view.

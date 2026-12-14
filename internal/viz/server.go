@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"gograph/internal/graph"
-	"gograph/internal/live"
-	"gograph/internal/query"
-	"gograph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
 )
 
 //go:embed web

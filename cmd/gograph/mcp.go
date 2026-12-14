@@ -12,10 +12,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/live"
-	"gograph/internal/mcpserver"
-	"gograph/internal/version"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/mcpserver"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 // cmdMCP serves the module's graph over MCP on stdin/stdout. stdout carries

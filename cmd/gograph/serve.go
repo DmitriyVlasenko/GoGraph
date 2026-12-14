@@ -11,9 +11,9 @@ import (
 	"os/signal"
 	"strings"
 
-	"gograph/internal/live"
-	"gograph/internal/version"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 // cmdServe serves the 3D viewer for the module containing dir on a loopback

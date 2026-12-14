@@ -7,7 +7,7 @@ const Name = "gograph"
 
 // Version is overridden at release time:
 //
-//	go build -ldflags "-X gograph/internal/version.Version=v0.1.0" ./cmd/gograph
+//	go build -ldflags "-X github.com/DmitriyVlasenko/GoGraph/internal/version.Version=v0.1.0" ./cmd/gograph
 var Version = "dev"
 
 // String returns "name version", for example "gograph dev".

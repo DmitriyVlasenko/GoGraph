@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"gograph/internal/index"
-	"gograph/internal/query"
-	"gograph/internal/store"
-	"gograph/internal/workspace"
+	"github.com/DmitriyVlasenko/GoGraph/internal/index"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/store"
+	"github.com/DmitriyVlasenko/GoGraph/internal/workspace"
 )
 
 // WaitLimit bounds how long a caller waits for the first index build.

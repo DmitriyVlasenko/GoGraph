@@ -5,7 +5,7 @@ import (
 	"go/types"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 func addObservabilityRules(add addClientRule) {

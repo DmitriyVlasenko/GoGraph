@@ -4,8 +4,8 @@ import (
 	"net/url"
 	"strings"
 
-	"gograph/internal/graph"
-	"gograph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
 )
 
 // Flow is a bounded breadth-first slice. The registration is not a call

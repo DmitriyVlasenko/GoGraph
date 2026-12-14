@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // SearchOpts filters a search. Query is required; the rest are optional.

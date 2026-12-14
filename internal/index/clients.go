@@ -5,7 +5,7 @@ import (
 	"go/types"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Client rules are keyed by the declaring import path, receiver and method.

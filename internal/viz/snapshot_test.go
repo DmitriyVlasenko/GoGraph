@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"gograph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
 )
 
 func TestSnapshotBoundary(t *testing.T) {

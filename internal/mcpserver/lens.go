@@ -3,10 +3,10 @@ package mcpserver
 import (
 	"encoding/json"
 
-	"gograph/internal/graph"
-	"gograph/internal/live"
-	"gograph/internal/query"
-	"gograph/internal/render"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/query"
+	"github.com/DmitriyVlasenko/GoGraph/internal/render"
 )
 
 // maxLensNodes caps the nodes one lens event carries: an impact or a long

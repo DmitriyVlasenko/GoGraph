@@ -7,7 +7,7 @@ import (
 	"io"
 	"os"
 
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 const usage = `%[1]s: a compiler-accurate code graph of a Go module, for AI agents and humans.

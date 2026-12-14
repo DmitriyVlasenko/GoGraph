@@ -1,4 +1,4 @@
-module gograph
+module github.com/DmitriyVlasenko/GoGraph
 
 go 1.26.0
 

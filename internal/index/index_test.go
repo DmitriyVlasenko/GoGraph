@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/")

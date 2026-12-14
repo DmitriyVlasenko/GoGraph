@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // The facts below are the fixture's ground truth, with

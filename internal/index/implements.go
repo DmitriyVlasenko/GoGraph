@@ -3,7 +3,7 @@ package index
 import (
 	"go/types"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // implements adds an implements edge from every module named non-interface

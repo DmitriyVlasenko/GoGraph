@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"gograph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
 )
 
 // Dump renders g as sorted text, one line per node and per edge, using

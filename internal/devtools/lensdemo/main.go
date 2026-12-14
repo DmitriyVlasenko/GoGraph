@@ -24,9 +24,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"gograph/internal/live"
-	"gograph/internal/mcpserver"
-	"gograph/internal/viz"
+	"github.com/DmitriyVlasenko/GoGraph/internal/live"
+	"github.com/DmitriyVlasenko/GoGraph/internal/mcpserver"
+	"github.com/DmitriyVlasenko/GoGraph/internal/viz"
 )
 
 // script is what a short agent session on bookshop might ask, misses included.

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"gograph/internal/graph"
-	"gograph/internal/version"
+	"github.com/DmitriyVlasenko/GoGraph/internal/graph"
+	"github.com/DmitriyVlasenko/GoGraph/internal/version"
 )
 
 func sampleGraph() *graph.Graph {
