@@ -1,4 +1,4 @@
-# gograph (working name)
+# gograph
 
 A compiler-accurate code graph of a Go module, for AI agents and for humans.
 
@@ -29,6 +29,21 @@ go build ./...
 go test ./...
 go run ./cmd/gograph version
 ```
+
+## Use it in your project
+
+Build the binary from this repo and put it on your PATH. There is no published module path yet,
+so `go install …@latest` does not work. Then, in the folder you open Claude Code in, run:
+
+```sh
+gograph install          # or: gograph install ./backend, for a module in a subdirectory
+```
+
+This adds a `gograph` server to `.mcp.json` and keeps any other servers there. Restart Claude
+Code and approve the server. Running the command again changes nothing. An existing `gograph`
+entry with other flags, such as `--viz`, is replaced only with `--force`. The command also
+prints the setup for other MCP clients. It also prints a four-line snippet for `CLAUDE.md` or
+`AGENTS.md` that tells agents to use the graph before grep.
 
 ## Try it
 

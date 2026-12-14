@@ -23,6 +23,7 @@ func TestRun(t *testing.T) {
 		{[]string{"mcp", "--viz", "0.0.0.0:7777"}, 2, "", "--viz: 0.0.0.0:7777 is not a loopback address"},
 		{[]string{"bogus"}, 2, "", `unknown command "bogus"`},
 		{[]string{"index", "a", "b"}, 2, "", "at most one directory"},
+		{[]string{"install", "a", "b"}, 2, "", "at most one directory"},
 	} {
 		var out, errb bytes.Buffer
 		code := run(tc.args, &out, &errb)

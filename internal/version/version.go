@@ -1,9 +1,9 @@
 // Package version holds the tool's name and build version.
 //
-// Name is one of the three places the working name lives (see CLAUDE.md).
+// Name is one of the three places the name lives (see CLAUDE.md, D-032).
 package version
 
-// Name is the binary and product name. It is a working name until the final one is chosen.
+// Name is the binary and product name.
 const Name = "gograph"
 
 // Version is overridden at release time:
