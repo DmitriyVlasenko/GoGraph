@@ -1,11 +1,20 @@
+---
+config:
+  theme: base
+  themeVariables:
+    edgeLabelBackground: "#1e293b"
+    lineColor: "#64748b"
+    textColor: "#e2e8f0"
+---
 flowchart LR
   %% cmd/login/main.go:10 (+2)
   n0[["cmd/login<br/>1 route"]]
   %% cmd/web/main.go:12 (+2)
   n1[["cmd/web<br/>1 route"]]
   %% cmd/web/main.go:18 (+1)
-  n1 -.->|"POST /login [possible HTTP match]"| n0
+  n1 -.->|"#160;POST /login [possible HTTP match]#160;"| n0
   classDef program fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px
   class n0,n1 program
-  linkStyle 0 stroke:#94a3b8
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px
+  linkStyle 0 stroke:#94a3b8,stroke-width:1.5px,color:#94a3b8,font-size:12px
 %% Solid arrows are proven by the Go type checker. Dashed ones are possible: [possible HTTP match] is an outgoing request matched to a route by method and path.

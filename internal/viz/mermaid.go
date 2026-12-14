@@ -33,14 +33,17 @@ func (s *Server) Diagram(ctx context.Context, in SnapshotInput, possible bool) (
 // text around it. Links without a mark are proven by the type checker and
 // drawn solid. A marked link or card is only possible: it is dashed and its
 // label says why, because a dash alone is easy to miss. Cards are coloured
-// by what they are; possible links are grey. Mermaid comments do not
-// render, so the caption carries the legend and every omission.
+// by what they are; arrows carry dark slate edge-label badges with padded
+// 12px text so they read cleanly on both light and dark themes. Mermaid
+// comments do not render, so the caption carries the legend and every
+// omission.
 func Mermaid(a Architecture) (chart, caption string) {
 	var c strings.Builder
 	dir := "LR"
 	if a.Mode == "flow" {
 		dir = "TD"
 	}
+	c.WriteString("---\nconfig:\n  theme: base\n  themeVariables:\n    edgeLabelBackground: \"#1e293b\"\n    lineColor: \"#64748b\"\n    textColor: \"#e2e8f0\"\n---\n")
 	fmt.Fprintf(&c, "flowchart %s\n", dir)
 	ids := make(map[string]string, len(a.Nodes))
 	marks := map[string]bool{}
@@ -109,7 +112,7 @@ func Mermaid(a Architecture) (chart, caption string) {
 		if label == "" {
 			fmt.Fprintf(&c, "  %s %s %s\n", from, arrow, to)
 		} else {
-			fmt.Fprintf(&c, "  %s %s|\"%s\"| %s\n", from, arrow, mermaidText(label), to)
+			fmt.Fprintf(&c, "  %s %s|\"#160;%s#160;\"| %s\n", from, arrow, mermaidText(label), to)
 		}
 	}
 	for _, p := range palette {
@@ -122,8 +125,11 @@ func Mermaid(a Architecture) (chart, caption string) {
 		c.WriteString("  classDef possible stroke-dasharray: 5 4\n")
 		fmt.Fprintf(&c, "  class %s possible\n", strings.Join(possible, ","))
 	}
+	if drawn > 0 {
+		c.WriteString("  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px\n")
+	}
 	if len(faint) > 0 {
-		fmt.Fprintf(&c, "  linkStyle %s stroke:#94a3b8\n", strings.Join(faint, ","))
+		fmt.Fprintf(&c, "  linkStyle %s stroke:#94a3b8,stroke-width:1.5px,color:#94a3b8,font-size:12px\n", strings.Join(faint, ","))
 	}
 	return c.String(), describe(a, skipped, merged, marks, bare)
 }

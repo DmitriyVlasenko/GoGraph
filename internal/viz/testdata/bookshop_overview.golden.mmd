@@ -1,3 +1,11 @@
+---
+config:
+  theme: base
+  themeVariables:
+    edgeLabelBackground: "#1e293b"
+    lineColor: "#64748b"
+    textColor: "#e2e8f0"
+---
 flowchart LR
   %% httpapi/server.go:37 (+3)
   n0["httpapi<br/>HTTP · 2 routes"]
@@ -19,4 +27,5 @@ flowchart LR
   class n0 route
   classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
   class n1,n2,n3 code
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px
 %% Every arrow is proven by the Go type checker. Unlabelled arrows are calls. Not shown: 5 possible links, 9 startup symbols.

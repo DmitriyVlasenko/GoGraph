@@ -28,7 +28,7 @@ var (
 	mermaidNode  = regexp.MustCompile(`^  (n\d+)[\[(/{]`)
 	mermaidArrow = regexp.MustCompile(`^  (n\d+) (-->|-\.->)(\|"[^"]*"\|)? (n\d+)$`)
 	mermaidClass = regexp.MustCompile(`^  class (\S+) (\w+)$`)
-	mermaidFaint = regexp.MustCompile(`^  linkStyle (\S+) stroke:#94a3b8$`)
+	mermaidFaint = regexp.MustCompile(`^  linkStyle (\d+(?:,\d+)*) stroke:#94a3b8,stroke-width:1\.5px,color:#94a3b8,font-size:12px$`)
 )
 
 func TestMermaidGolden(t *testing.T) {
@@ -135,13 +135,21 @@ func TestMermaidEscapesAndMarks(t *testing.T) {
 		{Source: "a", Target: "missing", Label: "calls"},
 	}, Startup: 1}
 	chart, caption := Mermaid(a)
-	want := `flowchart LR
+	want := `---
+config:
+  theme: base
+  themeVariables:
+    edgeLabelBackground: "#1e293b"
+    lineColor: "#64748b"
+    textColor: "#e2e8f0"
+---
+flowchart LR
   %% a/a.go:3 (+3)
   n0["end<br/>say #quot;hi#quot; #35;1 #lt;x#gt; #124; #96;go#96;"]
   n1[("o<br/>[dyn]")]
   n2(["x"])
   n0 --> n1
-  n2 -.->|"GET /a#124;b [possible HTTP match]"| n0
+  n2 -.->|"#160;GET /a#124;b [possible HTTP match]#160;"| n0
   classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
   class n2 route
   classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
@@ -150,7 +158,8 @@ func TestMermaidEscapesAndMarks(t *testing.T) {
   class n1 store
   classDef possible stroke-dasharray: 5 4
   class n1 possible
-  linkStyle 1 stroke:#94a3b8
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px
+  linkStyle 1 stroke:#94a3b8,stroke-width:1.5px,color:#94a3b8,font-size:12px
 `
 	if chart != want {
 		t.Errorf("chart\n--- got\n%s\n--- want\n%s", chart, want)

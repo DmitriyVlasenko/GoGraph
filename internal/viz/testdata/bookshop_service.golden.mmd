@@ -1,3 +1,11 @@
+---
+config:
+  theme: base
+  themeVariables:
+    edgeLabelBackground: "#1e293b"
+    lineColor: "#64748b"
+    textColor: "#e2e8f0"
+---
 flowchart LR
   %% cmd/bookshop/main.go:15 (+1)
   n0["cmd/bookshop<br/>Entry package"]
@@ -20,9 +28,9 @@ flowchart LR
   %% httpapi/server.go:28 (+1)
   n9(["POST /orders<br/>handlePlaceOrder"])
   %% httpapi/server.go:27
-  n8 -->|"route"| n4
+  n8 -->|"#160;route#160;"| n4
   %% httpapi/server.go:28
-  n9 -->|"route"| n4
+  n9 -->|"#160;route#160;"| n4
   %% cmd/bookshop/main.go:16
   n0 --> n2
   %% cmd/bookshop/main.go:16
@@ -36,26 +44,27 @@ flowchart LR
   %% httpapi/server.go:38
   n4 --> n7
   %% httpapi/server.go:38
-  n4 -.->|"calls [dyn]"| n2
+  n4 -.->|"#160;calls [dyn]#160;"| n2
   %% httpapi/server.go:52
   n4 --> n5
   %% httpapi/server.go:65 (+1)
-  n4 -.->|"calls [dyn]"| n1
+  n4 -.->|"#160;calls [dyn]#160;"| n1
   %% store/cached/cached.go:48 (+2)
   n2 --> n7
   %% store/cached/cached.go:48 (+2)
-  n2 -.->|"calls [dyn]"| n3
+  n2 -.->|"#160;calls [dyn]#160;"| n3
   %% orders/orders.go:45 (+1)
   n5 --> n7
   %% orders/orders.go:61
   n5 --> n1
   %% orders/orders.go:45 (+1)
-  n5 -.->|"calls [dyn]"| n2
+  n5 -.->|"#160;calls [dyn]#160;"| n2
   %% orders/notify.go:27
-  n5 -.->|"calls [dyn]"| n0
+  n5 -.->|"#160;calls [dyn]#160;"| n0
   classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
   class n8,n9 route
   classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
   class n0,n1,n2,n3,n4,n5,n6,n7 code
-  linkStyle 8,10,12,15,16 stroke:#94a3b8
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px
+  linkStyle 8,10,12,15,16 stroke:#94a3b8,stroke-width:1.5px,color:#94a3b8,font-size:12px
 %% Solid arrows are proven by the Go type checker. Dashed ones are possible: [dyn] is a call through an interface or func value, resolved by data-flow analysis. Unlabelled arrows are calls.

@@ -1,3 +1,11 @@
+---
+config:
+  theme: base
+  themeVariables:
+    edgeLabelBackground: "#1e293b"
+    lineColor: "#64748b"
+    textColor: "#e2e8f0"
+---
 flowchart TD
   %% httpapi/server.go:28
   n0(["POST /orders<br/>HTTP registration"])
@@ -16,7 +24,7 @@ flowchart TD
   %% orders/orders.go:25
   n7["Notifier.Notify<br/>orders"]
   %% httpapi/server.go:28
-  n0 -->|"route"| n1
+  n0 -->|"#160;route#160;"| n1
   %% httpapi/server.go:52
   n1 --> n2
   %% orders/orders.go:45
@@ -26,11 +34,12 @@ flowchart TD
   %% orders/orders.go:61
   n2 --> n5
   %% orders/orders.go:64
-  n2 -->|"go"| n6
+  n2 -->|"#160;go#160;"| n6
   %% orders/orders.go:69
   n6 --> n7
   classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
   class n0 route
   classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
   class n1,n2,n3,n4,n5,n6,n7 code
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#e2e8f0,font-size:12px
 %% Every arrow is proven by the Go type checker. Unlabelled arrows are calls. Not shown: 3 possible links, 2 calls cut to keep the flow short.
