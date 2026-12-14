@@ -8,8 +8,6 @@
 // --viz included, is tested in cmd/gograph (TestMCPWithViewer).
 //
 //	go run ./internal/devtools/lensdemo [-addr 127.0.0.1:7781] [-gap 3s] [dir]
-//
-// .claude/launch.json runs it as "lens-demo".
 package main
 
 import (
