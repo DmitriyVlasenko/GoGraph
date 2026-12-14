@@ -12,3 +12,7 @@ coverage.*
 .claude/settings.local.json
 .idea/
 .vscode/
+
+# Markdown stays local; only READMEs are in the repository
+*.md
+!README.md

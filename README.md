@@ -12,15 +12,7 @@ The graph is built by the Go type checker (`go/packages`, `go/types`, SSA), not 
 matching. Implicit interface satisfaction, embedding, generics and dynamic dispatch are
 resolved, not guessed.
 
-> Status: early development. See [docs/ROADMAP.md](docs/ROADMAP.md).
-
-## Docs
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [MCP tool contract](docs/MCP_TOOLS.md)
-- [Token benchmark](docs/BENCHMARKS.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Decisions](docs/DECISIONS.md)
+> Status: early development.
 
 ## Build
 
@@ -58,8 +50,8 @@ to trace the handler, then select `PlaceOrder` to inspect its calls. Use
 **Detailed** for the package board and double-click `orders` for symbols.
 
 `gograph mcp [dir]` serves the same tools to an MCP client. This repo's `.mcp.json` does that
-for Claude Code. The [token benchmark](docs/BENCHMARKS.md) compares 20 questions
-against grep and file reads, including cases where grep wins.
+for Claude Code. A scripted token benchmark compared 20 questions against grep and file
+reads, including cases where grep wins.
 
 `gograph mcp --viz 127.0.0.1:7780 [dir]` also serves the 3D view, with the **agent lens**: open
 http://127.0.0.1:7780/ while your agent works, and each tool call lights up the code it asked
@@ -68,7 +60,7 @@ standalone viewer defaults to 7777): if it is taken, the tools still work, the v
 and the only trace is a warning in the MCP server's log.
 
 With `mcp --viz`, open Architecture and ask the agent to use
-[`architecture_snapshot`](docs/MCP_TOOLS.md#architecture_snapshot) to explain
+`architecture_snapshot` to explain
 the current board or a specific route. The tool returns a numbered diagram
 and a source key. Set `image: false` for the key alone.
 
@@ -88,7 +80,6 @@ go run ./internal/devtools/lensdemo -addr 127.0.0.1:7781 -gap 3s examples/booksh
   beyond the visible cards. [POST /orders](http://127.0.0.1:7885/#architecture?mode=flow&route=POST+/orders)
   isolates the handler's dependencies. Go may download the example's client
   libraries on first use. No running database or broker is required.
-  See [supported clients and limits](docs/ARCHITECTURE.md#service-dependencies).
 - [Login](http://127.0.0.1:7782/#architecture) shows two programs. Select
   the dashed `POST /login` link to see the HTTP client call and the matching
   registration. A match suggests a possible destination. Deployment routing is unknown.
@@ -99,4 +90,3 @@ go run ./internal/devtools/lensdemo -addr 127.0.0.1:7781 -gap 3s examples/booksh
 Drag a card to move it or drag the background to pan. Zoom with the wheel.
 Press `/` to search this view, Enter to cycle through matches, `F` to fit and
 Escape to step back. **Reset layout** discards this view's saved positions.
-See [Architecture View](docs/ARCHITECTURE.md#architecture-view) for scope and limits.
