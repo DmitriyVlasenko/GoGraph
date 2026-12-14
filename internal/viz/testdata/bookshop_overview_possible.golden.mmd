@@ -12,19 +12,24 @@ flowchart LR
   %% internal/lru/lru.go:24 (+2)
   n5["internal/lru<br/>Package [dyn]"]
   %% httpapi/server.go:38
-  n0 -->|"calls"| n1
+  n0 --> n1
   %% httpapi/server.go:52
-  n0 -->|"calls"| n3
+  n0 --> n3
   %% httpapi/server.go:65 (+1)
   n0 -.->|"calls [dyn]"| n2
   %% orders/orders.go:45 (+1)
-  n3 -->|"calls"| n1
+  n3 --> n1
   %% orders/orders.go:61
-  n3 -->|"calls"| n2
+  n3 --> n2
   %% store/cached/cached.go:25 (+3)
   n1 -.->|"calls [dyn]"| n5
   %% orders/notify.go:27
   n3 -.->|"calls [dyn]"| n4
+  classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  class n0 route
+  classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  class n1,n2,n3,n4,n5 code
   classDef possible stroke-dasharray: 5 4
   class n4,n5 possible
-%% Solid arrows are proven by the Go type checker. Dashed ones are possible: [dyn] is a call through an interface or func value, resolved by data-flow analysis. Not shown: 9 startup symbols. 2 possible links repeat a proven arrow and are not drawn.
+  linkStyle 2,5,6 stroke:#94a3b8
+%% Solid arrows are proven by the Go type checker. Dashed ones are possible: [dyn] is a call through an interface or func value, resolved by data-flow analysis. Unlabelled arrows are calls. Not shown: 9 startup symbols. 2 possible links repeat a proven arrow and are not drawn.

@@ -23,4 +23,10 @@ flowchart LR
   n3 -->|"consume"| n1
   %% cmd/worker/main.go:11
   n3 -->|"write"| n2
+  classDef program fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px
+  class n0,n3 program
+  classDef store fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px
+  class n2,n4,n5 store
+  classDef queue fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:1.5px
+  class n1 queue
 %% Every arrow is proven by the Go type checker. A technology box groups every client of that technology; it does not show that they share one instance.

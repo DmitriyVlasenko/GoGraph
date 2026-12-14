@@ -18,15 +18,19 @@ flowchart TD
   %% httpapi/server.go:28
   n0 -->|"route"| n1
   %% httpapi/server.go:52
-  n1 -->|"calls"| n2
+  n1 --> n2
   %% orders/orders.go:45
-  n2 -->|"calls"| n3
+  n2 --> n3
   %% orders/orders.go:53
-  n2 -->|"calls"| n4
+  n2 --> n4
   %% orders/orders.go:61
-  n2 -->|"calls"| n5
+  n2 --> n5
   %% orders/orders.go:64
   n2 -->|"go"| n6
   %% orders/orders.go:69
-  n6 -->|"calls"| n7
-%% Every arrow is proven by the Go type checker. Not shown: 3 possible links, 2 calls cut to keep the flow short.
+  n6 --> n7
+  classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  class n0 route
+  classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  class n1,n2,n3,n4,n5,n6,n7 code
+%% Every arrow is proven by the Go type checker. Unlabelled arrows are calls. Not shown: 3 possible links, 2 calls cut to keep the flow short.

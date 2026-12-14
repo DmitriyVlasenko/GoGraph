@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -25,6 +27,8 @@ var diagramCases = []struct {
 var (
 	mermaidNode  = regexp.MustCompile(`^  (n\d+)[\[(/{]`)
 	mermaidArrow = regexp.MustCompile(`^  (n\d+) (-->|-\.->)(\|"[^"]*"\|)? (n\d+)$`)
+	mermaidClass = regexp.MustCompile(`^  class (\S+) (\w+)$`)
+	mermaidFaint = regexp.MustCompile(`^  linkStyle (\S+) stroke:#94a3b8$`)
 )
 
 func TestMermaidGolden(t *testing.T) {
@@ -41,10 +45,13 @@ func TestMermaidGolden(t *testing.T) {
 				t.Fatal(msg)
 			}
 			chart, caption := Mermaid(a)
-			// Every card is declared once, every arrow joins declared cards,
-			// and the line style matches the link's mark.
+			// Every card is declared once and has one colour, every arrow
+			// joins declared cards, and the line style and colour match the
+			// link's mark.
 			declared := map[string]bool{}
+			coloured := map[string]int{}
 			solid, dashed := 0, 0
+			var dashes, faint []string
 			for line := range strings.Lines(chart) {
 				line = strings.TrimSuffix(line, "\n")
 				if m := mermaidNode.FindStringSubmatch(line); m != nil {
@@ -60,12 +67,29 @@ func TestMermaidGolden(t *testing.T) {
 					if m[2] == "-->" {
 						solid++
 					} else {
+						dashes = append(dashes, strconv.Itoa(solid+dashed))
 						dashed++
 						if !strings.Contains(m[3], "[") {
 							t.Errorf("dashed arrow does not say why: %s", line)
 						}
 					}
 				}
+				if m := mermaidClass.FindStringSubmatch(line); m != nil && m[2] != "possible" {
+					for _, id := range strings.Split(m[1], ",") {
+						coloured[id]++
+					}
+				}
+				if m := mermaidFaint.FindStringSubmatch(line); m != nil {
+					faint = strings.Split(m[1], ",")
+				}
+			}
+			for id := range declared {
+				if coloured[id] != 1 {
+					t.Errorf("%s has %d colour classes", id, coloured[id])
+				}
+			}
+			if !slices.Equal(dashes, faint) {
+				t.Errorf("grey links %v, dashed links %v", faint, dashes)
 			}
 			proven := 0
 			for _, l := range a.Links {
@@ -116,15 +140,22 @@ func TestMermaidEscapesAndMarks(t *testing.T) {
   n0["end<br/>say #quot;hi#quot; #35;1 #lt;x#gt; #124; #96;go#96;"]
   n1[("o<br/>[dyn]")]
   n2(["x"])
-  n0 -->|"calls"| n1
+  n0 --> n1
   n2 -.->|"GET /a#124;b [possible HTTP match]"| n0
+  classDef route fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  class n2 route
+  classDef code fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  class n0 code
+  classDef store fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px
+  class n1 store
   classDef possible stroke-dasharray: 5 4
   class n1 possible
+  linkStyle 1 stroke:#94a3b8
 `
 	if chart != want {
 		t.Errorf("chart\n--- got\n%s\n--- want\n%s", chart, want)
 	}
-	for _, s := range []string{"Dashed ones are possible", "Not shown: 1 link, 1 startup symbol.", "1 possible link repeats a proven arrow"} {
+	for _, s := range []string{"Dashed ones are possible", "Unlabelled arrows are calls.", "Not shown: 1 link, 1 startup symbol.", "1 possible link repeats a proven arrow"} {
 		if !strings.Contains(caption, s) {
 			t.Errorf("caption lacks %q: %s", s, caption)
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -31,8 +32,9 @@ func (s *Server) Diagram(ctx context.Context, in SnapshotInput, possible bool) (
 // Mermaid renders a board as a Mermaid flowchart and a caption for the
 // text around it. Links without a mark are proven by the type checker and
 // drawn solid. A marked link or card is only possible: it is dashed and its
-// label says why, because a dash alone is easy to miss. Mermaid comments do
-// not render, so the caption carries the legend and every omission.
+// label says why, because a dash alone is easy to miss. Cards are coloured
+// by what they are; possible links are grey. Mermaid comments do not
+// render, so the caption carries the legend and every omission.
 func Mermaid(a Architecture) (chart, caption string) {
 	var c strings.Builder
 	dir := "LR"
@@ -42,6 +44,7 @@ func Mermaid(a Architecture) (chart, caption string) {
 	fmt.Fprintf(&c, "flowchart %s\n", dir)
 	ids := make(map[string]string, len(a.Nodes))
 	marks := map[string]bool{}
+	classes := map[string][]string{}
 	var possible []string
 	for i, n := range a.Nodes {
 		id := fmt.Sprintf("n%d", i)
@@ -62,8 +65,12 @@ func Mermaid(a Architecture) (chart, caption string) {
 		if detail != "" {
 			label += "<br/>" + mermaidText(detail)
 		}
-		open, end := shape(n.Kind)
-		fmt.Fprintf(&c, "  %s%s\"%s\"%s\n", id, open, label, end)
+		look := lookOf(n.Kind)
+		if look.class == "code" && n.Routes > 0 {
+			look.class = "route" // the code where requests enter
+		}
+		classes[look.class] = append(classes[look.class], id)
+		fmt.Fprintf(&c, "  %s%s\"%s\"%s\n", id, look.open, label, look.end)
 	}
 	proven := map[[3]string]bool{}
 	for _, l := range a.Links {
@@ -71,7 +78,8 @@ func Mermaid(a Architecture) (chart, caption string) {
 			proven[[3]string{l.Source, l.Target, l.Label}] = true
 		}
 	}
-	skipped, merged := 0, 0
+	skipped, merged, drawn, bare := 0, 0, 0, false
+	var faint []string // linkStyle counts the links drawn, from 0
 	for _, l := range a.Links {
 		from, to := ids[l.Source], ids[l.Target]
 		if from == "" || to == "" {
@@ -85,10 +93,16 @@ func Mermaid(a Architecture) (chart, caption string) {
 			continue
 		}
 		label, arrow := l.Label, "-->"
+		if l.Mark == "" && label == "calls" {
+			// The most common link; the caption says what a bare arrow is.
+			label, bare = "", true
+		}
 		if l.Mark != "" {
 			label, arrow = strings.TrimSpace(label+" "+markText(l.Mark)), "-.->"
 			marks[l.Mark] = true
+			faint = append(faint, strconv.Itoa(drawn))
 		}
+		drawn++
 		if loc := evidenceComment(l.Evidence, l.More); loc != "" {
 			fmt.Fprintf(&c, "  %%%% %s\n", loc)
 		}
@@ -98,11 +112,20 @@ func Mermaid(a Architecture) (chart, caption string) {
 			fmt.Fprintf(&c, "  %s %s|\"%s\"| %s\n", from, arrow, mermaidText(label), to)
 		}
 	}
+	for _, p := range palette {
+		if members := classes[p.class]; len(members) > 0 {
+			fmt.Fprintf(&c, "  classDef %s %s\n", p.class, p.style)
+			fmt.Fprintf(&c, "  class %s %s\n", strings.Join(members, ","), p.class)
+		}
+	}
 	if len(possible) > 0 {
 		c.WriteString("  classDef possible stroke-dasharray: 5 4\n")
 		fmt.Fprintf(&c, "  class %s possible\n", strings.Join(possible, ","))
 	}
-	return c.String(), describe(a, skipped, merged, marks)
+	if len(faint) > 0 {
+		fmt.Fprintf(&c, "  linkStyle %s stroke:#94a3b8\n", strings.Join(faint, ","))
+	}
+	return c.String(), describe(a, skipped, merged, marks, bare)
 }
 
 // legend explains each mark a diagram can carry, in a fixed order.
@@ -113,8 +136,8 @@ var legend = []struct{ mark, text string }{
 }
 
 // describe states the legend for the marks drawn and what the board left
-// out.
-func describe(a Architecture, skipped, merged int, marks map[string]bool) string {
+// out. bare says whether some arrows were drawn without a label.
+func describe(a Architecture, skipped, merged int, marks map[string]bool, bare bool) string {
 	var s []string
 	if len(marks) == 0 {
 		s = append(s, "Every arrow is proven by the Go type checker.")
@@ -133,6 +156,9 @@ func describe(a Architecture, skipped, merged int, marks map[string]bool) string
 		slices.Sort(other)
 		why = append(why, other...)
 		s = append(s, "Solid arrows are proven by the Go type checker. Dashed ones are possible: "+strings.Join(why, "; ")+".")
+	}
+	if bare {
+		s = append(s, "Unlabelled arrows are calls.")
 	}
 	if a.Dependencies > 0 {
 		s = append(s, "A technology box groups every client of that technology; it does not show that they share one instance.")
@@ -192,23 +218,40 @@ func evidenceComment(ev []Evidence, more int) string {
 	return loc
 }
 
-// shape keeps to the classic flowchart shapes: renderers that embed an
-// older Mermaid, GitHub's included, may not know the newer shape syntax.
-func shape(kind string) (open, end string) {
+// look is how a card of some kind is drawn. It keeps to the classic
+// flowchart shapes and to classDef styling: renderers that embed an older
+// Mermaid, GitHub's included, may not know the newer shape syntax.
+type look struct{ open, end, class string }
+
+func lookOf(kind string) look {
 	switch kind {
 	case "route":
-		return "([", "])"
+		return look{"([", "])", "route"}
 	case "service", "command":
-		return "[[", "]]"
+		return look{"[[", "]]", "program"}
 	case "database", "cache", "sql", "storage", "search":
-		return "[(", ")]"
+		return look{"[(", ")]", "store"}
 	case "messaging", "tasks":
-		return "[/", "/]"
+		return look{"[/", "/]", "queue"}
 	case "http", "rpc":
-		return "{{", "}}"
+		return look{"{{", "}}", "external"}
+	case "metrics", "logging", "observability":
+		return look{"(", ")", "external"}
 	default:
-		return "[", "]"
+		return look{"[", "]", "code"}
 	}
+}
+
+// palette sets the fill, stroke and text of every class, so a card reads
+// the same on GitHub's light and dark themes: pale fills, dark text, and a
+// mid-tone stroke that shows on either background.
+var palette = []struct{ class, style string }{
+	{"program", "fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px"},
+	{"route", "fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px"},
+	{"code", "fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px"},
+	{"store", "fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px"},
+	{"queue", "fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:1.5px"},
+	{"external", "fill:#f1f5f9,stroke:#64748b,color:#1e293b,stroke-width:1.5px"},
 }
 
 // mermaidText escapes a label for a quoted Mermaid string. The replacer

@@ -5,4 +5,7 @@ flowchart LR
   n1[["cmd/web<br/>1 route"]]
   %% cmd/web/main.go:18 (+1)
   n1 -.->|"POST /login [possible HTTP match]"| n0
+  classDef program fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px
+  class n0,n1 program
+  linkStyle 0 stroke:#94a3b8
 %% Solid arrows are proven by the Go type checker. Dashed ones are possible: [possible HTTP match] is an outgoing request matched to a route by method and path.
