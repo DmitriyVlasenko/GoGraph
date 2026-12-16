@@ -30,7 +30,8 @@ jobs:
         shell: bash
         run: |
           for d in testdata/fixture/routers testdata/fixture/telemetry testdata/fixture/integrations examples/checkout; do
-            (cd "$d" && go mod download && go build ./...)
+            # -o /dev/null: a stray binary would make the tree dirty and GoReleaser would refuse it.
+            (cd "$d" && go mod download && go build -o /dev/null ./...)
           done
 
       - name: Vet and test
