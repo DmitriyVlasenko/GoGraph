@@ -1,0 +1,18 @@
+{
+  "name": "gograph",
+  "description": "Compiler-accurate Go code graph MCP server (go/types + SSA/VTA) for AI coding agents.",
+  "owner": {
+    "name": "Dmitriy Vlasenko",
+    "url": "https://github.com/DmitriyVlasenko"
+  },
+  "plugins": [
+    {
+      "name": "gograph",
+      "source": "./plugin",
+      "displayName": "gograph",
+      "description": "Compiler-accurate Go code graph MCP server (go/types + SSA/VTA) — 14x fewer tokens for implements, trace, refs, and impact.",
+      "category": "development",
+      "tags": ["go", "golang", "mcp", "static-analysis", "code-intelligence"]
+    }
+  ]
+}

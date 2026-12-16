@@ -1,5 +1,9 @@
 # gograph
 
+[![CI](https://github.com/DmitriyVlasenko/GoGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/DmitriyVlasenko/GoGraph/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/DmitriyVlasenko/GoGraph)](https://github.com/DmitriyVlasenko/GoGraph/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Compiler-accurate Go code intelligence for AI coding agents — over MCP, with 14× fewer tokens and zero guesswork.**
 
 Coding agents burn tens of thousands of tokens running `grep` and reading whole files just to answer basic structural questions in Go — and still miss implicit interface satisfaction, pointer vs. value method sets, embedded structs, generics, and dynamic dispatch.
@@ -105,6 +109,8 @@ Every tool returns compact, line-oriented ASCII text with strict token budgets a
 
 ### 1. Install `gograph`
 
+Download a prebuilt static binary for Linux, macOS, or Windows (`amd64` / `arm64`) from [GitHub Releases](https://github.com/DmitriyVlasenko/GoGraph/releases), or install with Go:
+
 ```sh
 go install github.com/DmitriyVlasenko/GoGraph/cmd/gograph@latest
 ```
@@ -118,15 +124,49 @@ go build -o gograph ./cmd/gograph
 go test ./...
 ```
 
-### 2. Connect to Claude Code (or any MCP client)
+### 2. Connect to Claude Code, Cursor, Codex, or any MCP client
 
-In your Go project directory:
+**Claude Code** — either add it per project from your Go repo directory:
 
 ```sh
 gograph install          # or: gograph install ./backend
 ```
 
 This adds `gograph` to `./.mcp.json` while preserving existing MCP servers, prints a generic stdio config for other MCP clients, and prints a 4-line snippet for `CLAUDE.md` / `AGENTS.md`. Restart your client and approve the server.
+
+Or install the **Claude Code plugin** directly from this repository's marketplace:
+
+```sh
+claude plugin marketplace add DmitriyVlasenko/GoGraph
+claude plugin install gograph@gograph
+```
+
+**Cursor** (`.cursor/mcp.json`) or any other stdio MCP client:
+
+```json
+{
+  "mcpServers": {
+    "gograph": {
+      "command": "gograph",
+      "args": ["mcp", "."]
+    }
+  }
+}
+```
+
+**OpenAI Codex CLI & ChatGPT Desktop** (`~/.codex/config.toml` or project `.codex/config.toml`):
+
+```sh
+codex mcp add gograph -- gograph mcp .
+```
+
+Or add directly to `config.toml`:
+
+```toml
+[mcp_servers.gograph]
+command = "gograph"
+args = ["mcp", "."]
+```
 
 ### 3. Try any MCP tool from the CLI
 

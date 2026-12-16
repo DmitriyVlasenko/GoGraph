@@ -13,6 +13,7 @@ coverage.*
 .idea/
 .vscode/
 
-# Markdown stays local; only READMEs are in the repository
+# Markdown stays local; only READMEs and plugin skills are in the repository
 *.md
 !README.md
+!SKILL.md

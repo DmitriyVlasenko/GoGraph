@@ -1,0 +1,13 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DmitriyVlasenko/gograph",
+  "title": "gograph",
+  "description": "Compiler-accurate Go code graph MCP server (go/types + SSA/VTA) with 3D viewer and Agent Lens.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/DmitriyVlasenko/GoGraph#quick-start",
+  "repository": {
+    "url": "https://github.com/DmitriyVlasenko/GoGraph",
+    "source": "github",
+    "id": "1496849446"
+  }
+}

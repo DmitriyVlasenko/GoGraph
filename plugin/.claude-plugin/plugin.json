@@ -1,0 +1,20 @@
+{
+  "name": "gograph",
+  "displayName": "gograph",
+  "version": "0.1.0",
+  "description": "Compiler-accurate Go code graph MCP server (go/types + SSA/VTA) — 14x fewer tokens for implements, trace, refs, and impact.",
+  "author": {
+    "name": "Dmitriy Vlasenko",
+    "url": "https://github.com/DmitriyVlasenko"
+  },
+  "homepage": "https://github.com/DmitriyVlasenko/GoGraph",
+  "repository": "https://github.com/DmitriyVlasenko/GoGraph",
+  "license": "MIT",
+  "keywords": ["go", "golang", "mcp", "static-analysis", "call-graph", "code-intelligence"],
+  "mcpServers": {
+    "gograph": {
+      "command": "gograph",
+      "args": ["mcp", "."]
+    }
+  }
+}
