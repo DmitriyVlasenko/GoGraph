@@ -6,6 +6,8 @@
 
 **Compiler-accurate Go code intelligence for AI coding agents — over MCP, in compact answers that cost a fraction of the tokens of `grep` + file reading.**
 
+[Watch the GoGraph demo on YouTube](https://youtu.be/jh4PqVeNybg)
+
 Coding agents burn tens of thousands of tokens running `grep` and reading whole files just to answer basic structural questions in Go — and still miss implicit interface satisfaction, pointer vs. value method sets, embedded structs, generics, and dynamic dispatch.
 
 `gograph` indexes a Go module with the **actual Go type checker** (`go/packages`, `go/types`, SSA + VTA) and serves compact, token-budgeted answers over the **Model Context Protocol (MCP)**. It ships as a single static pure-Go binary (`CGO_ENABLED=0`) with zero external databases, zero LLM extraction cost, and a built-in Architecture/3D viewer featuring a live **Agent Lens**.
