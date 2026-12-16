@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/DmitriyVlasenko/GoGraph)](https://github.com/DmitriyVlasenko/GoGraph/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Compiler-accurate Go code intelligence for AI coding agents — over MCP, with 14× fewer tokens and zero guesswork.**
+**Compiler-accurate Go code intelligence for AI coding agents — over MCP, in compact answers that cost a fraction of the tokens of `grep` + file reading.**
 
 Coding agents burn tens of thousands of tokens running `grep` and reading whole files just to answer basic structural questions in Go — and still miss implicit interface satisfaction, pointer vs. value method sets, embedded structs, generics, and dynamic dispatch.
 
@@ -12,9 +12,9 @@ Coding agents burn tens of thousands of tokens running `grep` and reading whole 
 
 | Metric | Measured Result |
 | --- | --- |
-| **Live Agent Token Reduction (Grok 4.7 A/B)** | **14.0× fewer tokens (−92.9%)** — 170,461 → 12,168 tool-output tokens (6/6 exact) |
-| **1st-Call Completeness & Efficiency** | **206× fewer tokens (−99.5%)** — 826 tokens total, **100% complete on call #1 in 6/6 tasks** |
-| **Tool Calls per Task** | **2.6× fewer** (120 baseline calls → 46 graph calls) |
+| **Scripted benchmark, 20 questions** | **2.3× fewer tool-output tokens** (5,966 → 2,608); `gograph` won 12/12 structural questions, `grep` won 8/8 simple lookups |
+| **Live agent A/B (Grok 4.7, 6 tasks, one run per arm)** | **14.0× fewer tool-output tokens** (170,461 → 12,168), all 6 answers exact in both arms |
+| **Tool calls in that A/B** | 120 without `gograph` → 46 with it |
 | **MCP Schema Overhead** | **~1,058 tokens** for all tools + instructions combined (prompt-cached after turn 1) |
 | **Indexing Speed (`golang.org/x/tools`, ~220k LOC)** | **2.3 s warm** (incl. SSA/VTA), **12.5 ms** snapshot load, **4.4 MB** on disk |
 
@@ -34,33 +34,41 @@ Coding agents burn tens of thousands of tokens running `grep` and reading whole 
 
 ---
 
-## Proven Efficiency: Live Agent A/B Benchmark
+## Token Benchmarks
 
-We ran **6 paired, isolated A/B trials (12 runs total)** on **Grok 4.7** across `testdata/fixture`, `golang.org/x/mod@v0.44.0`, and `golang.org/x/tools@v0.54.0` (335 packages, ~220k LOC). Both arms received identical prompts and strict JSON answer keys; all tool outputs were counted with `o200k_base`.
+### Live agent A/B
 
-![Live A/B Token Comparison](docs/ab-benchmark/tokens-comparison.png)
+6 paired, isolated tasks (12 runs) on **Grok 4.7** across `testdata/fixture`, `golang.org/x/mod@v0.44.0` and `golang.org/x/tools@v0.54.0` (335 packages, ~220k LOC). Both arms got identical prompts and strict JSON answer keys; tool outputs were counted with `o200k_base`.
 
-| Task | Baseline (`Read`+`Grep`+`Glob`) | `gograph` (Actual Run) | `gograph` 1st Call (Complete) | Actual Saving | 1st-Call Saving |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `fixture`: `trace cmd/demo.smaller` | 15 calls · 3,443 tok | 4 calls · 330 tok | **48 tok** | **10.4×** | **72×** |
-| `x/mod`: `implements modfile.Expr` | 17 calls · 20,813 tok | 13 calls · 1,819 tok | **99 tok** | **11.4×** | **210×** |
-| `x/tools`: `impact vta.CallGraph` | 22 calls · 19,786 tok | 8 calls · 5,318 tok | **167 tok** | **3.7×** | **118×** |
-| `x/tools`: `implements analysis.Fact` | 32 calls · 58,696 tok | 8 calls · 2,406 tok | **362 tok** | **24.4×** | **162×** |
-| `x/mod`: `impact semver.Prerelease` | 22 calls · 20,945 tok | 6 calls · 1,359 tok | **71 tok** | **15.4×** | **295×** |
-| `x/tools`: `trace ssa.WriteFunction` | 12 calls · 46,778 tok | 7 calls · 936 tok | **79 tok** | **50.0×** | **592×** |
-| **Total (6/6 exact on both arms)** | **120 calls · 170,461 tok** | **46 calls · 12,168 tok** | **826 tok (6/6)** | **14.0× (−92.9%)** | **206× (−99.5%)** |
+| Task | Baseline (`Read`+`Grep`+`Glob`) | With `gograph` | Saving |
+| --- | ---: | ---: | ---: |
+| `fixture`: `trace cmd/demo.smaller` | 15 calls · 3,443 tok | 4 calls · 330 tok | **10.4×** |
+| `x/mod`: `implements modfile.Expr` | 17 calls · 20,813 tok | 13 calls · 1,819 tok | **11.4×** |
+| `x/tools`: `impact vta.CallGraph` | 22 calls · 19,786 tok | 8 calls · 5,318 tok | **3.7×** |
+| `x/tools`: `implements analysis.Fact` | 32 calls · 58,696 tok | 8 calls · 2,406 tok | **24.4×** |
+| `x/mod`: `impact semver.Prerelease` | 22 calls · 20,945 tok | 6 calls · 1,359 tok | **15.4×** |
+| `x/tools`: `trace ssa.WriteFunction` | 12 calls · 46,778 tok | 7 calls · 936 tok | **50.0×** |
+| **Total (6/6 exact on both arms)** | **120 calls · 170,461 tok** | **46 calls · 12,168 tok** | **14.0×** |
 
-### The Strategic Insight: Unlocking Fast & Small Models
+In all 6 tasks the first `gograph` call already held the full answer. The agent then spent 40 more calls double-checking it, so the MCP server instructions now say what an answer covers. That change has not been re-measured. Full report and raw data: [`docs/ab-benchmark/README.md`](docs/ab-benchmark/README.md).
 
-![Self-Verification Tax](docs/ab-benchmark/verification-tax.png)
+### Where `grep` is still cheaper
 
-In **6 out of 6 tasks**, the very first `gograph` call already returned the complete, compiler-verified answer (**826 tokens total**). Grok 4.7 spent **93.2% of its graph-arm budget (40 extra calls)** skeptically double-checking the tool with `Grep`/`Read`/`symbol` — which led us to state answer completeness explicitly in the MCP server instructions.
+In a separate 20-question scripted benchmark (**5,966** `grep`/read tokens vs. **2,608** graph tokens), `gograph` won **12/12** structural questions (callers, implementations, impact), while anchored `grep` stayed cheaper on **8/8** definition-location and exported-name lookups. Use `gograph` for structure and `grep` for raw text.
 
-This also creates a disproportionate multiplier for **smaller, faster, or local models** (Flash / Mini / Haiku / 7B–32B):
-- Without `gograph`, multi-hop Go reasoning (`implements`, `impact`, dynamic `trace`) requires 12–32 coordinated search/read steps and 20k–59k tokens per question, where smaller models either exhaust context or miss pointer receivers, embedded types, and `*_test` packages.
-- With `gograph`, the Go compiler does 100% of the structural reasoning deterministically in milliseconds — giving smaller models frontier-grade accuracy for **~100 tokens per query**.
+Both benchmarks count tool output only, not the prompt or the model's own tokens.
 
-**Honest boundaries:** in a separate 20-question scripted benchmark (**5,966** grep/read tokens vs. **2,608** graph tokens, **−56.3%**), `gograph` won **12/12** structural queries (callers, implementations, impact), while anchored `grep` remained cheaper on **8/8** simple definition-location and exported-name lookups. Use `gograph` for structure and `grep` for raw text. Full A/B report and raw data: [`docs/ab-benchmark/README.md`](docs/ab-benchmark/README.md).
+---
+
+## How It Differs From `gopls mcp`
+
+`gopls` ships its own [MCP server](https://go.dev/gopls/features/mcp), and it is the right tool for diagnostics, renames and vulnerability checks. It also covers symbol search, references and package APIs. As of December 2026 [its tool list](https://github.com/golang/tools/blob/master/gopls/internal/mcp/mcp.go) has no tool for the questions `gograph` is built around:
+
+- which types implement this interface (`implements`);
+- who calls this, several levels deep, including dynamic calls (`trace`);
+- what a symbol or a git diff affects, and which tests to run (`impact`).
+
+The two can run side by side.
 
 ---
 
