@@ -122,7 +122,7 @@ func Symbol(e *query.Engine, c query.Card) string {
 		w.Line("implemented by: %s", joinLinks(e, c.ImplementedBy, 8, ""))
 	}
 	if len(c.InterfaceOf) > 0 {
-		w.Line("implements method of: %s", joinCap(e, c.InterfaceOf, 8, nameExt(e)))
+		w.Line("implements method of: %s", joinLinks(e, c.InterfaceOf, 8, ""))
 	}
 	switch n.Kind {
 	case graph.KindFunc, graph.KindMethod:
@@ -242,7 +242,7 @@ func Implements(e *query.Engine, r query.Impls) string {
 				via = fmt.Sprintf(" (as *%s)", n.Name)
 			}
 		}
-		w.Line("  %s  %s%s%s", name, loc(e.Node(l.ID)), testMark(e.Node(l.ID)), via)
+		w.Line("  %s  %s%s%s%s", name, loc(e.Node(l.ID)), testMark(e.Node(l.ID)), via, someArgs(l))
 	}
 	if len(r.Embeds) > 0 {
 		w.Line("embeds: %s", joinCap(e, r.Embeds, 8, nameExt(e)))
@@ -631,14 +631,25 @@ func joinStrings(items []string, n int) string {
 	return s
 }
 
+// someArgs marks an implements link of a generic type that holds only for
+// some of its type arguments: Box[int] is an IntGetter, Box[string] is not.
+func someArgs(l query.Link) string {
+	if l.Flags&graph.FlagSomeArgs != 0 {
+		return " [some type args]"
+	}
+	return ""
+}
+
 // joinLinks renders implements links. FlagPointer means only *T implements
 // the interface: implementers are shown as *T; for the interfaces a type
 // satisfies, ptrNote (e.g. "(as *Pass)") follows the interface instead.
 func joinLinks(e *query.Engine, ls []query.Link, n int, ptrNote string) string {
 	ids := make([]graph.NodeID, len(ls))
 	ptr := map[graph.NodeID]bool{}
+	some := map[graph.NodeID]string{}
 	for i, l := range ls {
 		ids[i] = l.ID
+		some[l.ID] = someArgs(l)
 		ptr[l.ID] = l.Flags&graph.FlagPointer != 0
 	}
 	return joinCap(e, ids, n, func(id graph.NodeID) string {
@@ -652,7 +663,7 @@ func joinLinks(e *query.Engine, ls []query.Link, n int, ptrNote string) string {
 		if ptr[id] && ptrNote != "" {
 			s += " " + ptrNote
 		}
-		return s
+		return s + some[id]
 	})
 }
 

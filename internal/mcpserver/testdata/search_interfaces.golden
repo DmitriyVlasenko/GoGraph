@@ -1,4 +1,9 @@
-search "e": 3 matches
+search "e": 8 matches
+interface boxes.Cell  boxes/boxes.go:9  [T any]
+interface boxes.Keyed  boxes/boxes.go:15  [K comparable]
+interface boxes.Sizer  boxes/boxes.go:21
+interface boxes.Getter  boxes/boxes.go:6  [T any]
 interface shapes.Named  shapes/shape.go:15
 interface shapes.Shape  shapes/shape.go:9
+interface boxes.IntGetter  boxes/boxes.go:18
 interface shapes.Visitor  shapes/visit.go:6

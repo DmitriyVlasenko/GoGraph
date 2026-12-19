@@ -83,9 +83,10 @@ const (
 	FlagHeuristic                      // inferred, not proven by the type checker
 	FlagTest                           // the edge originates in a _test.go file
 	FlagRPCWiring                      // module-wide gRPC reference or dispatch; program walks use registrations instead
+	FlagSomeArgs                       // implements holds only for some type arguments of a generic type
 )
 
-var flagNames = [...]string{"dyn", "go", "defer", "ptr", "guess", "test", "rpc"}
+var flagNames = [...]string{"dyn", "go", "defer", "ptr", "guess", "test", "rpc", "some"}
 
 // String renders the flags as a comma-separated list in a fixed order, e.g.
 // "go,test"; it is empty when no flag is set.

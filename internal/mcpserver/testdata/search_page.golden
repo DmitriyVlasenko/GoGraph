@@ -1,5 +1,5 @@
-search "a": 60 matches
+search "a": 61 matches
 method fixture.Measure.Area  fixture.go:21  () float64
 method shapes.(*Square).Area  shapes/square.go:9  () float64
 method shapes.(*Registry).Add  shapes/registry.go:12  (s Shape)
-... 55 more (offset=5)
+... 56 more (offset=5)

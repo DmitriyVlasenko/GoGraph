@@ -1,0 +1,4 @@
+struct boxes.Box  boxes/boxes.go:30: satisfies 3 interfaces
+  boxes.Cell  boxes/boxes.go:9 (as *Box)
+  boxes.Getter  boxes/boxes.go:6
+  boxes.IntGetter  boxes/boxes.go:18 [some type args]

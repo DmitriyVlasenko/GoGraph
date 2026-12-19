@@ -18,6 +18,7 @@ const (
 	xt   = m + "/shapes_test"
 	demo = m + "/cmd/demo"
 	mlog = m + "/log"
+	box  = m + "/boxes"
 )
 
 type edgeFact struct {
@@ -74,6 +75,13 @@ var requiredEdges = []edgeFact{
 	{graph.EdgeImplements, demo + ".printer", sh + ".Visitor", nil, "ptr"},
 	{graph.EdgeImplements, sh + ".mockVisitor", sh + ".Visitor", nil, "ptr"},
 	{graph.EdgeImplements, xt + ".stamp", sh + ".Shape", nil, ""},
+	{graph.EdgeImplements, box + ".IntBox", box + ".Getter", nil, ""},
+	{graph.EdgeImplements, box + ".IntBox", box + ".IntGetter", nil, ""},
+	{graph.EdgeImplements, box + ".Box", box + ".Getter", nil, ""},
+	{graph.EdgeImplements, box + ".Box", box + ".Cell", nil, "ptr"},
+	{graph.EdgeImplements, box + ".Box", box + ".IntGetter", nil, "some"},
+	{graph.EdgeImplements, box + ".Mixed", box + ".Getter", nil, ""},
+	{graph.EdgeImplements, sh + ".List", box + ".Sizer", nil, ""},
 
 	// Static calls
 	{graph.EdgeCalls, demo + ".main", sh + ".(*Registry).Add", []int32{12, 15}, ""},
@@ -193,6 +201,8 @@ type forbiddenEdge struct {
 
 var forbiddenEdges = []forbiddenEdge{
 	{graph.EdgeImplements, sh + ".Square", sh + ".Named", "*Square has no String", false},
+	{graph.EdgeImplements, box + ".Mixed", box + ".Cell", "Get needs T = int, Set needs T = string", false},
+	{graph.EdgeImplements, "", box + ".Keyed", "func() is not comparable", false},
 	{graph.EdgeImplements, sh + ".Named", "", "interface→interface is embeds, not implements", false},
 	{0, sh + ".Registry", "sync.Locker", "sync.Locker is never referenced by the module", false},
 	{graph.EdgeCalls, "", m + ".Measure", "conversions are not calls", false},

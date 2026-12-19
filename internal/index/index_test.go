@@ -76,9 +76,9 @@ func TestReport(t *testing.T) {
 	if rep.ErrorCount != 0 || rep.Unresolved != 0 {
 		t.Errorf("fixture must load cleanly: %d errors %v, %d unresolved", rep.ErrorCount, rep.Errors, rep.Unresolved)
 	}
-	// shapes, shapes_test, the root package, log, cmd/demo
-	if rep.Packages != 5 {
-		t.Errorf("Packages = %d, want 5", rep.Packages)
+	// shapes, shapes_test, boxes, the root package, log, cmd/demo
+	if rep.Packages != 6 {
+		t.Errorf("Packages = %d, want 6", rep.Packages)
 	}
 	for _, f := range []string{"go.mod", "shapes/shape_test.go", "shapes/example_test.go", "fixture.go"} {
 		if !slices.Contains(rep.Files, f) {

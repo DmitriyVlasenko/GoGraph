@@ -138,8 +138,8 @@ func TestEdgeFlagString(t *testing.T) {
 	if got := EdgeFlag(0).String(); got != "" {
 		t.Fatalf("EdgeFlag(0).String() = %q", got)
 	}
-	all := FlagDynamic | FlagGo | FlagDefer | FlagPointer | FlagHeuristic | FlagTest
-	if got := all.String(); got != "dyn,go,defer,ptr,guess,test" {
+	all := FlagDynamic | FlagGo | FlagDefer | FlagPointer | FlagHeuristic | FlagTest | FlagRPCWiring | FlagSomeArgs
+	if got := all.String(); got != "dyn,go,defer,ptr,guess,test,rpc,some" {
 		t.Fatalf("all flags = %q; flagNames out of sync with constants", got)
 	}
 }

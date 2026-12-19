@@ -11,6 +11,14 @@
    "file": "."
   },
   {
+   "id": "example.com/fixture/boxes",
+   "name": "boxes",
+   "kind": "package",
+   "group": "boxes",
+   "size": 10,
+   "file": "boxes"
+  },
+  {
    "id": "example.com/fixture/cmd/demo",
    "name": "cmd/demo",
    "kind": "package",
