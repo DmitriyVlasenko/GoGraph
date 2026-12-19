@@ -1,0 +1,5 @@
+impact of boxes.IntGetter.Get (depth 3)
+direct (3): boxes.Box.Get [iface], boxes.IntBox.Get, boxes.Mixed.Get
+transitive: none
+packages: boxes
+tests to run: none reach it

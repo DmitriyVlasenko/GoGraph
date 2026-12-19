@@ -34,7 +34,8 @@ import (
 // Format 8: generated gRPC callback dispatch inferred from typed registrations.
 // Format 9: command-specific framework registration edges.
 // Format 10: partial route paths and HTTP request evidence.
-const Format = 10
+// Format 11: implements edges of generic types and interfaces.
+const Format = 11
 
 const (
 	graphFile = "graph.gob"

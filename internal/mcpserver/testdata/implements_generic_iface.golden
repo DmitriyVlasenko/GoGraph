@@ -1,0 +1,5 @@
+interface boxes.Getter  boxes/boxes.go:6: 3 implementations
+  boxes.Box  boxes/boxes.go:30
+  boxes.IntBox  boxes/boxes.go:24
+  boxes.Mixed  boxes/boxes.go:39
+embedded in: boxes.Cell

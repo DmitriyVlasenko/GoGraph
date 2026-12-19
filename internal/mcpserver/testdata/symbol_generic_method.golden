@@ -1,0 +1,4 @@
+method boxes.Box.Get() T  boxes/boxes.go:33
+  Get returns the value.
+implements method of: boxes.Getter.Get, boxes.IntGetter.Get [some type args]
+used: 0 callers (+1 via interface [iface]), 0 callees, 0 other refs

@@ -38,6 +38,12 @@ func (e *Engine) Resolved(ed graph.Edge) bool {
 // for every interface I that m's receiver type implements, I's method with
 // m's name, if it has a node.
 func (e *Engine) InterfaceMethods(m graph.NodeID) []graph.NodeID {
+	return linkIDs(e.interfaceMethods(m))
+}
+
+// interfaceMethods is InterfaceMethods with the flags of the implements
+// edges; FlagPointer is dropped, since it says nothing about a method.
+func (e *Engine) interfaceMethods(m graph.NodeID) []Link {
 	n := e.Node(m)
 	if n == nil || n.Kind != graph.KindMethod {
 		return nil
@@ -46,13 +52,13 @@ func (e *Engine) InterfaceMethods(m graph.NodeID) []graph.NodeID {
 	if typ == 0 || e.Node(typ).Kind == graph.KindInterface {
 		return nil
 	}
-	var out []graph.NodeID
+	var out []Link
 	for ed := range e.G.Out(typ, graph.EdgeImplements) {
 		if im, ok := e.G.Lookup(e.Node(ed.To).QName + "." + n.Name); ok {
-			out = append(out, im)
+			out = append(out, Link{im, ed.Flags &^ graph.FlagPointer})
 		}
 	}
-	e.sortByName(out)
+	sortLinks(e, out)
 	return out
 }
 
@@ -60,6 +66,12 @@ func (e *Engine) InterfaceMethods(m graph.NodeID) []graph.NodeID {
 // for every type implementing im's interface, its method with im's name.
 // Methods promoted from embedded types are not found (no node in the type).
 func (e *Engine) Implementations(im graph.NodeID) []graph.NodeID {
+	return linkIDs(e.implementations(im))
+}
+
+// implementations is Implementations with the flags of the implements edges,
+// without FlagPointer.
+func (e *Engine) implementations(im graph.NodeID) []Link {
 	n := e.Node(im)
 	if n == nil || n.Kind != graph.KindMethod {
 		return nil
@@ -68,16 +80,24 @@ func (e *Engine) Implementations(im graph.NodeID) []graph.NodeID {
 	if iface == 0 {
 		return nil
 	}
-	var out []graph.NodeID
+	var out []Link
 	for ed := range e.G.In(iface, graph.EdgeImplements) {
 		for c := range e.G.Out(ed.From, graph.EdgeContains) {
 			if m := e.Node(c.To); m.Kind == graph.KindMethod && m.Name == n.Name {
-				out = append(out, c.To)
+				out = append(out, Link{c.To, ed.Flags &^ graph.FlagPointer})
 			}
 		}
 	}
-	e.sortByName(out)
+	sortLinks(e, out)
 	return out
+}
+
+func linkIDs(ls []Link) []graph.NodeID {
+	var ids []graph.NodeID
+	for _, l := range ls {
+		ids = append(ids, l.ID)
+	}
+	return ids
 }
 
 // IsInterfaceMethod reports whether id is a method declared in an interface.

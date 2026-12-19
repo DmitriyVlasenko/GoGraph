@@ -1,3 +1,4 @@
+calls example.com/fixture/boxes.Read -> example.com/fixture/boxes.Getter.Get @55
 calls example.com/fixture/cmd/demo.circleAreas -> example.com/fixture/shapes.SumAreas @13
 calls example.com/fixture/cmd/demo.init.0 -> example.com/fixture/shapes.(*Square).Area @17 [dyn]
 calls example.com/fixture/cmd/demo.init.0 -> example.com/fixture/shapes.Shape.Area @17
@@ -62,6 +63,19 @@ contains example.com/fixture -> file:a_test.go
 contains example.com/fixture -> file:fixture.go
 contains example.com/fixture.Measure -> example.com/fixture.Measure.Area
 contains example.com/fixture.Measure -> example.com/fixture.Measure.Perimeter
+contains example.com/fixture/boxes -> file:boxes/boxes.go
+contains example.com/fixture/boxes.Box -> example.com/fixture/boxes.(*Box).Set
+contains example.com/fixture/boxes.Box -> example.com/fixture/boxes.Box.Get
+contains example.com/fixture/boxes.Box -> example.com/fixture/boxes.Box.v
+contains example.com/fixture/boxes.Cell -> example.com/fixture/boxes.Cell.Set
+contains example.com/fixture/boxes.FuncKey -> example.com/fixture/boxes.FuncKey.Key
+contains example.com/fixture/boxes.Getter -> example.com/fixture/boxes.Getter.Get
+contains example.com/fixture/boxes.IntBox -> example.com/fixture/boxes.IntBox.Get
+contains example.com/fixture/boxes.IntGetter -> example.com/fixture/boxes.IntGetter.Get
+contains example.com/fixture/boxes.Keyed -> example.com/fixture/boxes.Keyed.Key
+contains example.com/fixture/boxes.Mixed -> example.com/fixture/boxes.Mixed.Get
+contains example.com/fixture/boxes.Mixed -> example.com/fixture/boxes.Mixed.Set
+contains example.com/fixture/boxes.Sizer -> example.com/fixture/boxes.Sizer.Len
 contains example.com/fixture/cmd/demo -> file:cmd/demo/generic.go
 contains example.com/fixture/cmd/demo -> file:cmd/demo/hooks.go
 contains example.com/fixture/cmd/demo -> file:cmd/demo/logging.go
@@ -113,6 +127,16 @@ contains example.com/fixture/shapes_test -> file:shapes/example_test.go
 contains example.com/fixture/shapes_test.stamp -> example.com/fixture/shapes_test.stamp.Area
 contains example.com/fixture/shapes_test.stamp -> example.com/fixture/shapes_test.stamp.Perimeter
 contains file:a_test.go -> example.com/fixture.init.2
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Box
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Cell
+contains file:boxes/boxes.go -> example.com/fixture/boxes.FuncKey
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Getter
+contains file:boxes/boxes.go -> example.com/fixture/boxes.IntBox
+contains file:boxes/boxes.go -> example.com/fixture/boxes.IntGetter
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Keyed
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Mixed
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Read
+contains file:boxes/boxes.go -> example.com/fixture/boxes.Sizer
 contains file:cmd/demo/generic.go -> example.com/fixture/cmd/demo.useGenerics
 contains file:cmd/demo/hooks.go -> example.com/fixture/cmd/demo.circleAreas
 contains file:cmd/demo/hooks.go -> example.com/fixture/cmd/demo.init.0
@@ -154,10 +178,18 @@ contains file:shapes/visit.go -> example.com/fixture/shapes.Visitor
 contains file:shapes/visit.go -> example.com/fixture/shapes.Walk
 contains file:shapes/visit_test.go -> example.com/fixture/shapes.TestWalk
 contains file:shapes/visit_test.go -> example.com/fixture/shapes.mockVisitor
+embeds example.com/fixture/boxes.Cell -> example.com/fixture/boxes.Getter @10
 embeds example.com/fixture/shapes.Named -> example.com/fixture/shapes.Shape @16
 embeds example.com/fixture/shapes.Named -> fmt.Stringer @17
 embeds example.com/fixture/shapes.Registry -> sync.Mutex @7
 implements example.com/fixture.Measure -> example.com/fixture/shapes.Shape
+implements example.com/fixture/boxes.Box -> example.com/fixture/boxes.Cell [ptr]
+implements example.com/fixture/boxes.Box -> example.com/fixture/boxes.Getter
+implements example.com/fixture/boxes.Box -> example.com/fixture/boxes.IntGetter [some]
+implements example.com/fixture/boxes.IntBox -> example.com/fixture/boxes.Getter
+implements example.com/fixture/boxes.IntBox -> example.com/fixture/boxes.IntGetter
+implements example.com/fixture/boxes.Mixed -> example.com/fixture/boxes.Getter
+implements example.com/fixture/boxes.Mixed -> example.com/fixture/boxes.IntGetter
 implements example.com/fixture/cmd/demo.printer -> example.com/fixture/shapes.Visitor [ptr]
 implements example.com/fixture/shapes.Circle -> example.com/fixture/shapes.Named
 implements example.com/fixture/shapes.Circle -> example.com/fixture/shapes.Shape
@@ -165,6 +197,7 @@ implements example.com/fixture/shapes.Circle -> fmt.Stringer
 implements example.com/fixture/shapes.ErrNegative -> error [ptr]
 implements example.com/fixture/shapes.Handle -> io.Closer [ptr]
 implements example.com/fixture/shapes.Handle -> io.ReadCloser [ptr]
+implements example.com/fixture/shapes.List -> example.com/fixture/boxes.Sizer
 implements example.com/fixture/shapes.Square -> example.com/fixture/shapes.Shape [ptr]
 implements example.com/fixture/shapes.mockVisitor -> example.com/fixture/shapes.Visitor [ptr]
 implements example.com/fixture/shapes_test.stamp -> example.com/fixture/shapes.Shape
@@ -185,6 +218,7 @@ imports example.com/fixture/shapes_test -> fmt [test]
 node alias example.com/fixture.Shape fixture.go:15-15 :: = shapes.Shape
 node const example.com/fixture.Version fixture.go:9-9 :: untyped string = "0.1.0"
 node const math.Pi [ext] :: untyped float = 3.14159
+node field example.com/fixture/boxes.Box.v boxes/boxes.go:30-30 :: T
 node field example.com/fixture/cmd/demo.printer.n cmd/demo/visit.go:7-7 :: int
 node field example.com/fixture/shapes.Circle.R shapes/circle.go:10-10 :: float64
 node field example.com/fixture/shapes.ErrNegative.Dim shapes/errors.go:6-6 :: string
@@ -195,6 +229,7 @@ node field example.com/fixture/shapes.Registry.items shapes/registry.go:8-8 :: [
 node field example.com/fixture/shapes.Square.Side shapes/square.go:5-5 :: float64
 node field example.com/fixture/shapes.mockVisitor.seen shapes/visit_test.go:7-7 [test] :: int
 node file file:a_test.go a_test.go:1-5 [test]
+node file file:boxes/boxes.go boxes/boxes.go:1-55
 node file file:cmd/demo/generic.go cmd/demo/generic.go:1-11
 node file file:cmd/demo/hooks.go cmd/demo/hooks.go:1-23
 node file file:cmd/demo/logging.go cmd/demo/logging.go:1-13
@@ -221,6 +256,7 @@ node func errors.New [ext] :: (text string) error
 node func example.com/fixture.init.0 fixture.go:31-31 :: ()
 node func example.com/fixture.init.1 fixture.go:33-33 :: ()
 node func example.com/fixture.init.2 a_test.go:5-5 [test] :: ()
+node func example.com/fixture/boxes.Read boxes/boxes.go:55-55 :: (g Getter[int]) int
 node func example.com/fixture/cmd/demo.init.0 cmd/demo/hooks.go:15-18 :: ()
 node func example.com/fixture/cmd/demo.logBoth cmd/demo/logging.go:10-13 :: ()
 node func example.com/fixture/cmd/demo.main cmd/demo/main.go:10-21 :: ()
@@ -245,6 +281,11 @@ node func fmt.Sprint [ext] :: (a ...any) string
 node func fmt.Sprintf [ext] :: (format string, a ...any) string
 node func log.Println [ext] :: (v ...any)
 node interface error [ext] :: interface{ Error() string }
+node interface example.com/fixture/boxes.Cell boxes/boxes.go:9-12 :: [T any]
+node interface example.com/fixture/boxes.Getter boxes/boxes.go:6-6 :: [T any]
+node interface example.com/fixture/boxes.IntGetter boxes/boxes.go:18-18
+node interface example.com/fixture/boxes.Keyed boxes/boxes.go:15-15 :: [K comparable]
+node interface example.com/fixture/boxes.Sizer boxes/boxes.go:21-21
 node interface example.com/fixture/shapes.Named shapes/shape.go:15-18
 node interface example.com/fixture/shapes.Shape shapes/shape.go:9-12
 node interface example.com/fixture/shapes.Visitor shapes/visit.go:6-8
@@ -253,6 +294,17 @@ node interface io.Closer [ext]
 node interface io.ReadCloser [ext]
 node method example.com/fixture.Measure.Area fixture.go:21-21 :: () float64
 node method example.com/fixture.Measure.Perimeter fixture.go:24-24 :: () float64
+node method example.com/fixture/boxes.(*Box).Set boxes/boxes.go:36-36 :: (v T)
+node method example.com/fixture/boxes.Box.Get boxes/boxes.go:33-33 :: () T
+node method example.com/fixture/boxes.Cell.Set boxes/boxes.go:11-11 :: (T)
+node method example.com/fixture/boxes.FuncKey.Key boxes/boxes.go:51-51 :: () func()
+node method example.com/fixture/boxes.Getter.Get boxes/boxes.go:6-6 :: () T
+node method example.com/fixture/boxes.IntBox.Get boxes/boxes.go:27-27 :: () int
+node method example.com/fixture/boxes.IntGetter.Get boxes/boxes.go:18-18 :: () int
+node method example.com/fixture/boxes.Keyed.Key boxes/boxes.go:15-15 :: () K
+node method example.com/fixture/boxes.Mixed.Get boxes/boxes.go:42-42 :: () int
+node method example.com/fixture/boxes.Mixed.Set boxes/boxes.go:45-45 :: (string)
+node method example.com/fixture/boxes.Sizer.Len boxes/boxes.go:21-21 :: () int
 node method example.com/fixture/cmd/demo.(*printer).Visit cmd/demo/visit.go:10-13 :: (s shapes.Shape) error
 node method example.com/fixture/shapes.(*ErrNegative).Error shapes/errors.go:9-9 :: () string
 node method example.com/fixture/shapes.(*Handle).Close shapes/closer.go:18-24 :: () error
@@ -279,6 +331,7 @@ node method sync.(*Mutex).Unlock [ext] :: ()
 node method testing.(*common).Fatalf [ext] :: (format string, args ...any)
 node package errors [ext]
 node package example.com/fixture .
+node package example.com/fixture/boxes boxes
 node package example.com/fixture/cmd/demo cmd/demo
 node package example.com/fixture/log log
 node package example.com/fixture/shapes shapes
@@ -289,6 +342,10 @@ node package log [ext]
 node package math [ext]
 node package sync [ext]
 node package testing [ext]
+node struct example.com/fixture/boxes.Box boxes/boxes.go:30-30 :: [T any]
+node struct example.com/fixture/boxes.FuncKey boxes/boxes.go:48-48
+node struct example.com/fixture/boxes.IntBox boxes/boxes.go:24-24
+node struct example.com/fixture/boxes.Mixed boxes/boxes.go:39-39
 node struct example.com/fixture/cmd/demo.printer cmd/demo/visit.go:6-8
 node struct example.com/fixture/shapes.Circle shapes/circle.go:9-11
 node struct example.com/fixture/shapes.ErrNegative shapes/errors.go:5-7
@@ -320,6 +377,9 @@ references example.com/fixture.init.1 -> example.com/fixture.registered @33
 references example.com/fixture.init.2 -> example.com/fixture.Default @5 [test]
 references example.com/fixture.init.2 -> example.com/fixture.registered @5 [test]
 references example.com/fixture.registered -> example.com/fixture.Shape @29
+references example.com/fixture/boxes.(*Box).Set -> example.com/fixture/boxes.Box.v @36
+references example.com/fixture/boxes.Box.Get -> example.com/fixture/boxes.Box.v @33
+references example.com/fixture/boxes.Read -> example.com/fixture/boxes.Getter @55
 references example.com/fixture/cmd/demo.(*printer).Visit -> example.com/fixture/cmd/demo.printer.n @11
 references example.com/fixture/cmd/demo.(*printer).Visit -> example.com/fixture/shapes.Shape @10
 references example.com/fixture/cmd/demo.circleAreas -> example.com/fixture/shapes.Circle @13

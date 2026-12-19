@@ -15,14 +15,14 @@ type Card struct {
 	Embeds        []graph.NodeID
 	Implements    []Link // interfaces the type satisfies
 	ImplementedBy []Link // types satisfying the interface
-	InterfaceOf   []graph.NodeID
-	Callers       int // distinct static callers
-	DynCallers    int // distinct other callers through [dyn] edges only
-	IfaceCallers  int // distinct other callers of the interface methods it implements, at sites VTA left unresolved
-	Callees       int // distinct static callees
-	DynCallees    int // distinct other callees through [dyn] edges only
-	Refs          int // non-call uses
-	RefPkgs       int // packages the uses come from
+	InterfaceOf   []Link // interface methods a method implements
+	Callers       int    // distinct static callers
+	DynCallers    int    // distinct other callers through [dyn] edges only
+	IfaceCallers  int    // distinct other callers of the interface methods it implements, at sites VTA left unresolved
+	Callees       int    // distinct static callees
+	DynCallees    int    // distinct other callees through [dyn] edges only
+	Refs          int    // non-call uses
+	RefPkgs       int    // packages the uses come from
 	Source        []string
 	SourceFrom    int32
 	SourceCut     int // source lines omitted by the cap
@@ -60,7 +60,7 @@ func (e *Engine) Symbol(id graph.NodeID, source bool) Card {
 	e.sortByName(c.Embeds)
 	c.Implements = e.links(e.G.Out(id, graph.EdgeImplements), true)
 	c.ImplementedBy = e.links(e.G.In(id, graph.EdgeImplements), false)
-	c.InterfaceOf = e.InterfaceMethods(id)
+	c.InterfaceOf = e.interfaceMethods(id)
 
 	callers := map[graph.NodeID]bool{}
 	for ed := range e.G.In(id, graph.EdgeCalls) {
@@ -76,7 +76,7 @@ func (e *Engine) Symbol(id graph.NodeID, source bool) Card {
 		}
 	}
 	for _, im := range c.InterfaceOf {
-		for ed := range e.G.In(im, graph.EdgeCalls) {
+		for ed := range e.G.In(im.ID, graph.EdgeCalls) {
 			if !callers[ed.From] && !e.Resolved(ed) {
 				callers[ed.From] = true
 				c.IfaceCallers++

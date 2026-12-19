@@ -9,8 +9,11 @@ import (
 // implements adds an implements edge from every module named non-interface
 // type T to every candidate interface I that T or *T satisfies. Candidates
 // are module interfaces, external interfaces the module references, and the
-// predeclared error. Empty interfaces, constraint-only interfaces and
-// generic (uninstantiated) types and interfaces are skipped.
+// predeclared error. Empty and constraint-only interfaces are skipped.
+//
+// A generic interface is implemented if one of its instantiations is. A
+// generic type that implements I only for some type arguments gets
+// FlagSomeArgs (see generics.go).
 //
 // A package and its test variant are separate type-checking universes: the
 // test variant's Shape is a different object from the Shape that cmd/demo
@@ -26,7 +29,7 @@ func (b *builder) implements() {
 	byMethod := map[string][]int{} // method name → candidates whose *T method set has it
 	for _, td := range b.concrete {
 		named, ok := td.obj.Type().(*types.Named)
-		if !ok || named.TypeParams().Len() > 0 || types.IsInterface(named) {
+		if !ok || types.IsInterface(named) {
 			continue
 		}
 		ptr := types.NewPointer(named)
@@ -43,9 +46,6 @@ func (b *builder) implements() {
 
 	ifaces := append(b.ifaces[:len(b.ifaces):len(b.ifaces)], typeDecl{b.errorNode(), universeError})
 	for _, it := range ifaces {
-		if named, ok := it.obj.Type().(*types.Named); ok && named.TypeParams().Len() > 0 {
-			continue
-		}
 		iface, ok := it.obj.Type().Underlying().(*types.Interface)
 		if !ok || !iface.IsMethodSet() || iface.NumMethods() == 0 {
 			continue
@@ -59,7 +59,23 @@ func (b *builder) implements() {
 		}
 		for _, ci := range byMethod[rarest] {
 			c := cands[ci]
-			I := b.inView(c.named.Obj().Pkg(), it.obj)
+			view := b.inView(c.named.Obj().Pkg(), it.obj)
+			if in, ok := view.(*types.Named); ok && (c.named.TypeParams().Len() > 0 || in.TypeParams().Len() > 0) {
+				m, pointer := implementsGeneric(c.named, in)
+				if m == matchNone {
+					continue
+				}
+				var flags graph.EdgeFlag
+				if pointer {
+					flags |= graph.FlagPointer
+				}
+				if m == matchSome {
+					flags |= graph.FlagSomeArgs
+				}
+				b.addEdge(c.id, it.id, graph.EdgeImplements, flags, 0)
+				continue
+			}
+			I := view.Underlying().(*types.Interface)
 			switch {
 			case types.Implements(c.named, I):
 				b.addEdge(c.id, it.id, graph.EdgeImplements, 0, 0)
@@ -70,11 +86,11 @@ func (b *builder) implements() {
 	}
 }
 
-// inView returns interface tn as type-checked in the universe of pkg: the
+// inView returns the type of interface tn as type-checked in the universe of pkg: the
 // same-named declaration in pkg itself or in a package pkg transitively
-// imports. If pkg cannot see tn's package, tn's own interface is returned.
-func (b *builder) inView(pkg *types.Package, tn *types.TypeName) *types.Interface {
-	own := tn.Type().Underlying().(*types.Interface)
+// imports. If pkg cannot see tn's package, tn's own type is returned.
+func (b *builder) inView(pkg *types.Package, tn *types.TypeName) types.Type {
+	own := types.Unalias(tn.Type())
 	if tn.Pkg() == nil || pkg == nil {
 		return own
 	}
@@ -95,8 +111,8 @@ func (b *builder) inView(pkg *types.Package, tn *types.TypeName) *types.Interfac
 	}
 	if p, ok := seen[tn.Pkg().Path()]; ok {
 		if obj, ok := p.Scope().Lookup(tn.Name()).(*types.TypeName); ok {
-			if it, ok := obj.Type().Underlying().(*types.Interface); ok {
-				return it
+			if types.IsInterface(obj.Type()) {
+				return types.Unalias(obj.Type())
 			}
 		}
 	}

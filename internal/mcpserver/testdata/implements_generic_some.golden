@@ -1,0 +1,4 @@
+interface boxes.IntGetter  boxes/boxes.go:18: 3 implementations
+  boxes.Box  boxes/boxes.go:30 [some type args]
+  boxes.IntBox  boxes/boxes.go:24
+  boxes.Mixed  boxes/boxes.go:39

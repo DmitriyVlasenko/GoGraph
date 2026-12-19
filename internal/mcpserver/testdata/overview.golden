@@ -1,8 +1,9 @@
-module example.com/fixture: 5 pkgs, 23 files, 73 symbols, 269 edges
+module example.com/fixture: 6 pkgs, 24 files, 95 symbols, 305 edges
 entry: cmd/demo.main
 most called: shapes.Shape.Area (7), shapes.Map (2)
-interfaces: shapes.Shape (4 impl), shapes.Visitor (2 impl), shapes.Named (1 impl)
+interfaces: shapes.Shape (4 impl), boxes.Getter (3 impl), boxes.IntGetter (3 impl), shapes.Visitor (2 impl), boxes.Cell (1 impl)
 packages (files, symbols, module imports):
+  boxes 1, 10
   cmd/demo [main] 6, 11 -> example.com/fixture/log, shapes
   example.com/fixture/log 1, 1
   fixture 2, 8 -> shapes

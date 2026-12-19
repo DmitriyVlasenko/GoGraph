@@ -217,7 +217,11 @@ func (s *Server) handleNode(w http.ResponseWriter, r *http.Request) {
 		if impl.Interface {
 			rel = "implemented-by"
 		}
-		add(l.ID, rel, "")
+		mark := ""
+		if l.Flags&graph.FlagSomeArgs != 0 {
+			mark = "some type args"
+		}
+		add(l.ID, rel, mark)
 	}
 	for _, m := range e.Symbol(id, false).Methods {
 		add(m, "member", "")

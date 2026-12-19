@@ -33,6 +33,16 @@
    "outer": true
   },
   {
+   "id": "example.com/fixture/boxes.Sizer",
+   "name": "boxes.Sizer",
+   "kind": "interface",
+   "group": "boxes",
+   "size": 1,
+   "file": "boxes/boxes.go",
+   "line": 21,
+   "outer": true
+  },
+  {
    "id": "example.com/fixture/cmd/demo.(*printer).Visit",
    "name": "cmd/demo.(*printer).Visit",
    "kind": "method",
@@ -783,6 +793,12 @@
    "kind": "calls",
    "weight": 1,
    "flags": "dyn"
+  },
+  {
+   "source": "example.com/fixture/shapes.List",
+   "target": "example.com/fixture/boxes.Sizer",
+   "kind": "implements",
+   "weight": 1
   },
   {
    "source": "example.com/fixture/shapes.List",

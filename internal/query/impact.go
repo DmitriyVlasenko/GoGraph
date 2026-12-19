@@ -72,23 +72,27 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 		}
 	}
 	// Changing an interface method changes every method implementing it:
-	// those are direct hits, and certain ones, not [iface].
-	var implementations []graph.NodeID
+	// those are direct hits, and certain ones, not [iface], unless a generic
+	// type implements the interface only for some type arguments.
+	var implementations []Link
 	for _, id := range slices.Clone(frontier) {
 		for _, im := range e.InterfaceMethods(id) {
 			seed(im, true)
 		}
 		if e.IsInterfaceMethod(id) {
-			implementations = append(implementations, e.Implementations(id)...)
+			implementations = append(implementations, e.implementations(id)...)
 		}
 	}
 	for d := 1; d <= depth && len(frontier) > 0; d++ {
 		var next []graph.NodeID
 		if d == 1 {
 			for _, m := range implementations {
-				if _, ok := dist[m]; !ok {
-					dist[m] = 1
-					next = append(next, m)
+				if _, ok := dist[m.ID]; !ok {
+					dist[m.ID] = 1
+					if m.Flags&graph.FlagSomeArgs != 0 {
+						how[m.ID] = iface
+					}
+					next = append(next, m.ID)
 				}
 			}
 		}
@@ -107,6 +111,9 @@ func (e *Engine) Impact(targets []graph.NodeID, depth int) Impact {
 				h := how[id]
 				if ed.Has(graph.FlagDynamic) {
 					h = max(h, dyn)
+				}
+				if ed.Has(graph.FlagSomeArgs) {
+					h = max(h, iface) // the instantiations in use may not implement it
 				}
 				if prev, ok := dist[ed.From]; ok {
 					if prev == d && h < how[ed.From] {
